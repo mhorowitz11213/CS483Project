@@ -21,7 +21,7 @@
 # MAGIC 1. Linear regression
 # MAGIC 2. Model comparison: linear regression vs ridge vs lasso vs decision tree vs random forest
 # MAGIC 3. Foreclosures: did 2012 foreclosures predict later evictions?
-# MAGIC 4. k-means: group tracts into neighbourhood types
+# MAGIC 4. k-means
 # MAGIC
 # MAGIC Each model is followed by checks, collected in the checks summary at the end.
 
@@ -143,10 +143,6 @@ display(lcbh.limit(5))
 
 # COMMAND ----------
 
-# MAGIC %md ## 3. Foreclosures 2012 Data
-
-# COMMAND ----------
-
 import geopandas as gpd
 
 tracts = gpd.read_file(tract_map_file).to_crs("EPSG:4326")
@@ -265,10 +261,6 @@ d = df[(df["is_chicago"] == 1) & (df["el_renters"] >= 50) & df["el_rate"].notna(
 d["log_rate"] = np.log1p(d["el_rate"])
 print("Model data:", len(d), "tract-years,", d["tract_id"].nunique(), "tracts,",
       d["year"].min(), "to", d["year"].max())
-
-# COMMAND ----------
-
-# MAGIC %md ## Explore the outcome
 
 # COMMAND ----------
 
@@ -401,10 +393,6 @@ add_check("Model 1: clustered / regular standard error (average)", round(se_tabl
 
 # COMMAND ----------
 
-# MAGIC %md ### Model 1 robustness
-
-# COMMAND ----------
-
 robust = pd.DataFrame({"main": ols.params[features]})
 
 # Each feature alone
@@ -451,44 +439,377 @@ add_check("Model 1: features with the same sign using LCBH data", str(agree) + "
 
 # COMMAND ----------
 
+# MAGIC %md ## Helper functions
+
+# COMMAND ----------
+
+class Standardizer:
+    """Centers each column to mean 0 and scales it to standard deviation 1."""
+    def fit(self, x):
+        x = np.asarray(x, dtype=float)
+        self.mean = x.mean(axis=0)
+        sd = x.std(axis=0)
+        self.sd = np.where(sd == 0, 1.0, sd)
+        return self
+
+    def transform(self, x):
+        return (np.asarray(x, dtype=float) - self.mean) / self.sd
+
+
+def standardize(x):
+    return Standardizer().fit(x).transform(x)
+
+
+def r2_score_np(y_true, y_pred):
+    y_true = np.asarray(y_true, dtype=float)
+    y_pred = np.asarray(y_pred, dtype=float)
+    ss_res = np.sum((y_true - y_pred) ** 2)
+    ss_tot = np.sum((y_true - y_true.mean()) ** 2)
+    return 1 - ss_res / ss_tot
+
+
+def mse_np(y_true, y_pred):
+    return np.mean((np.asarray(y_true, dtype=float) - np.asarray(y_pred, dtype=float)) ** 2)
+
+
+def mae_np(y_true, y_pred):
+    return np.mean(np.abs(np.asarray(y_true, dtype=float) - np.asarray(y_pred, dtype=float)))
+
+
+def group_kfold_indices(groups, n_splits=5):
+    """Yields (train_rows, test_rows) so no group appears in both (same idea as GroupKFold)."""
+    groups = np.asarray(groups)
+    _, inverse, counts = np.unique(groups, return_inverse=True, return_counts=True)
+    fold_of_group = np.zeros(len(counts), dtype=int)
+    fold_size = np.zeros(n_splits)
+    # Biggest groups first, each to the fold that currently has the fewest rows
+    for g in np.argsort(-counts, kind="stable"):
+        f = int(np.argmin(fold_size))
+        fold_of_group[g] = f
+        fold_size[f] += counts[g]
+    fold_of_row = fold_of_group[inverse]
+    for f in range(n_splits):
+        yield np.where(fold_of_row != f)[0], np.where(fold_of_row == f)[0]
+
+
+def tune_by_group_cv(make_model, settings, x, y, groups, n_splits=5):
+    """Try each setting with group folds, keep the best average R2, refit on all rows."""
+    x = np.asarray(x, dtype=float)
+    y = np.asarray(y, dtype=float)
+    fold_means = []
+    for setting in settings:
+        scores = []
+        for tr, te in group_kfold_indices(groups, n_splits):
+            m = make_model(**setting).fit(x[tr], y[tr])
+            scores.append(r2_score_np(y[te], m.predict(x[te])))
+        fold_means.append(np.mean(scores))
+    best = settings[int(np.argmax(fold_means))]
+    model = make_model(**best).fit(x, y)
+    model.best_params_ = best
+    return model
+
+
+class MeanRegressor:
+    """Baseline: always predicts the training average."""
+    def fit(self, x, y):
+        self.mean_ = np.mean(np.asarray(y, dtype=float))
+        return self
+
+    def predict(self, x):
+        return np.full(len(x), self.mean_)
+
+
+class LinearRegressionNP:
+    """Ordinary least squares with an intercept, on standardized features."""
+    def fit(self, x, y):
+        y = np.asarray(y, dtype=float)
+        self.scaler = Standardizer().fit(x)
+        xs = self.scaler.transform(x)
+        self.y_mean = y.mean()
+        self.coef_ = np.linalg.lstsq(xs, y - self.y_mean, rcond=None)[0]
+        return self
+
+    def predict(self, x):
+        return self.scaler.transform(x) @ self.coef_ + self.y_mean
+
+
+class RidgeNP:
+    """Ridge regression (L2 penalty, intercept not penalized), on standardized features."""
+    def __init__(self, alpha=1.0):
+        self.alpha = alpha
+
+    def fit(self, x, y):
+        y = np.asarray(y, dtype=float)
+        self.scaler = Standardizer().fit(x)
+        xs = self.scaler.transform(x)
+        self.y_mean = y.mean()
+        p = xs.shape[1]
+        self.coef_ = np.linalg.solve(xs.T @ xs + self.alpha * np.eye(p), xs.T @ (y - self.y_mean))
+        return self
+
+    def predict(self, x):
+        return self.scaler.transform(x) @ self.coef_ + self.y_mean
+
+
+class LassoNP:
+    """Lasso (L1 penalty) fitted by coordinate descent, on standardized features."""
+    def __init__(self, alpha=0.1, max_iter=10000, tol=1e-6):
+        self.alpha = alpha
+        self.max_iter = max_iter
+        self.tol = tol
+
+    def fit(self, x, y):
+        y = np.asarray(y, dtype=float)
+        self.scaler = Standardizer().fit(x)
+        xs = self.scaler.transform(x)
+        self.y_mean = y.mean()
+        n, p = xs.shape
+        r = y - self.y_mean          # current residuals
+        col_sq = (xs ** 2).sum(axis=0) / n
+        w = np.zeros(p)
+        for _ in range(self.max_iter):
+            w_old = w.copy()
+            for j in range(p):
+                if col_sq[j] == 0:
+                    continue
+                r += xs[:, j] * w[j]  # remove feature j's contribution
+                rho = xs[:, j] @ r / n
+                w[j] = np.sign(rho) * max(abs(rho) - self.alpha, 0.0) / col_sq[j]
+                r -= xs[:, j] * w[j]  # put it back with the new weight
+            if np.max(np.abs(w - w_old)) < self.tol:
+                break
+        self.coef_ = w
+        return self
+
+    def predict(self, x):
+        return self.scaler.transform(x) @ self.coef_ + self.y_mean
+
+
+class RegressionTree:
+    """Regression tree that splits to reduce squared error (like DecisionTreeRegressor)."""
+    def __init__(self, max_depth=None, min_samples_leaf=1):
+        self.max_depth = np.inf if max_depth is None else max_depth
+        self.min_samples_leaf = min_samples_leaf
+
+    def fit(self, x, y):
+        self.x_ = np.asarray(x, dtype=float)
+        self.y_ = np.asarray(y, dtype=float)
+        self.n_features_ = self.x_.shape[1]
+        self.importance_ = np.zeros(self.n_features_)
+        self._feature, self._threshold, self._left, self._right, self._value = [], [], [], [], []
+        self._build(np.arange(len(self.y_)), 0)
+        self._feature = np.array(self._feature)
+        self._threshold = np.array(self._threshold, dtype=float)
+        self._left = np.array(self._left)
+        self._right = np.array(self._right)
+        self._value = np.array(self._value, dtype=float)
+        del self.x_, self.y_  # free memory; prediction only needs the arrays above
+        return self
+
+    def _build(self, idx, depth):
+        node = len(self._value)
+        self._feature.append(-1)
+        self._threshold.append(0.0)
+        self._left.append(-1)
+        self._right.append(-1)
+        self._value.append(self.y_[idx].mean())
+        if depth >= self.max_depth or len(idx) < 2 * self.min_samples_leaf:
+            return node
+        split = self._best_split(idx)
+        if split is None:
+            return node
+        gain, f, thr, left_idx, right_idx = split
+        self._feature[node] = f
+        self._threshold[node] = thr
+        self.importance_[f] += gain
+        self._left[node] = self._build(left_idx, depth + 1)
+        self._right[node] = self._build(right_idx, depth + 1)
+        return node
+
+    def _best_split(self, idx):
+        y = self.y_[idx]
+        n = len(idx)
+        total = y.sum()
+        base = total ** 2 / n
+        msl = self.min_samples_leaf
+        sizes_left = np.arange(1, n)
+        best = None
+        best_gain = 0.0
+        for f in range(self.n_features_):
+            xf = self.x_[idx, f]
+            order = np.argsort(xf, kind="mergesort")
+            x_sorted = xf[order]
+            left_sum = np.cumsum(y[order])[:-1]
+            right_sum = total - left_sum
+            ok = (x_sorted[1:] > x_sorted[:-1]) & (sizes_left >= msl) & (n - sizes_left >= msl)
+            if not ok.any():
+                continue
+            score = np.where(ok, left_sum ** 2 / sizes_left + right_sum ** 2 / (n - sizes_left), -np.inf)
+            i = int(np.argmax(score))
+            gain = score[i] - base
+            if gain > best_gain:
+                thr = (x_sorted[i] + x_sorted[i + 1]) / 2
+                left_mask = xf <= thr
+                if left_mask.all() or not left_mask.any():
+                    continue
+                best_gain = gain
+                best = (gain, f, thr, idx[left_mask], idx[~left_mask])
+        return best
+
+    def predict(self, x):
+        x = np.asarray(x, dtype=float)
+        node = np.zeros(len(x), dtype=int)
+        rows = np.arange(len(x))
+        while True:
+            internal = self._feature[node] >= 0
+            if not internal.any():
+                break
+            r = rows[internal]
+            nd = node[r]
+            go_left = x[r, self._feature[nd]] <= self._threshold[nd]
+            node[r] = np.where(go_left, self._left[nd], self._right[nd])
+        return self._value[node]
+
+
+class RandomForestNP:
+    """Bagged regression trees: bootstrap samples, all features considered at each split."""
+    def __init__(self, n_estimators=200, min_samples_leaf=20, random_state=0):
+        self.n_estimators = n_estimators
+        self.min_samples_leaf = min_samples_leaf
+        self.random_state = random_state
+
+    def fit(self, x, y):
+        x = np.asarray(x, dtype=float)
+        y = np.asarray(y, dtype=float)
+        rng = np.random.default_rng(self.random_state)
+        n = len(y)
+        self.trees_ = []
+        for _ in range(self.n_estimators):
+            boot = rng.integers(0, n, n)
+            tree = RegressionTree(min_samples_leaf=self.min_samples_leaf).fit(x[boot], y[boot])
+            self.trees_.append(tree)
+        shares = []
+        for t in self.trees_:
+            total_imp = t.importance_.sum()
+            shares.append(t.importance_ / total_imp if total_imp > 0 else t.importance_)
+        self.feature_importances_ = np.mean(shares, axis=0)
+        return self
+
+    def predict(self, x):
+        return np.mean([t.predict(x) for t in self.trees_], axis=0)
+
+
+class KMeansNP:
+    """k-means with k-means++ starts (Lloyd's algorithm); keeps the best of n_init runs."""
+    def __init__(self, n_clusters=4, n_init=10, max_iter=300, tol=1e-8, random_state=0):
+        self.n_clusters = n_clusters
+        self.n_init = n_init
+        self.max_iter = max_iter
+        self.tol = tol
+        self.random_state = random_state
+
+    def _init_centers(self, x, rng):
+        n = len(x)
+        centers = [x[rng.integers(n)]]
+        closest = np.sum((x - centers[0]) ** 2, axis=1)
+        for _ in range(1, self.n_clusters):
+            c = x[rng.choice(n, p=closest / closest.sum())]
+            centers.append(c)
+            closest = np.minimum(closest, np.sum((x - c) ** 2, axis=1))
+        return np.array(centers)
+
+    def _lloyd(self, x, centers):
+        for _ in range(self.max_iter):
+            dist = ((x[:, None, :] - centers[None, :, :]) ** 2).sum(axis=2)
+            labels = dist.argmin(axis=1)
+            new_centers = np.array([
+                x[labels == k].mean(axis=0) if np.any(labels == k) else centers[k]
+                for k in range(self.n_clusters)
+            ])
+            shift = np.sum((new_centers - centers) ** 2)
+            centers = new_centers
+            if shift <= self.tol:
+                break
+        dist = ((x[:, None, :] - centers[None, :, :]) ** 2).sum(axis=2)
+        labels = dist.argmin(axis=1)
+        inertia = dist[np.arange(len(x)), labels].sum()
+        return labels, centers, inertia
+
+    def fit(self, x):
+        x = np.asarray(x, dtype=float)
+        rng = np.random.default_rng(self.random_state)
+        best = None
+        for _ in range(self.n_init):
+            labels, centers, inertia = self._lloyd(x, self._init_centers(x, rng))
+            if best is None or inertia < best[2]:
+                best = (labels, centers, inertia)
+        self.labels_, self.cluster_centers_, self.inertia_ = best
+        return self
+
+
+def silhouette_np(x, labels):
+    """Average silhouette score (higher = tracts better separated from other clusters)."""
+    x = np.asarray(x, dtype=float)
+    labels = np.asarray(labels)
+    dist = np.sqrt(((x[:, None, :] - x[None, :, :]) ** 2).sum(axis=2))
+    clusters = np.unique(labels)
+    scores = np.zeros(len(x))
+    for i in range(len(x)):
+        same = labels == labels[i]
+        same[i] = False
+        if not same.any():
+            continue
+        a = dist[i, same].mean()
+        b = min(dist[i, labels == k].mean() for k in clusters if k != labels[i])
+        scores[i] = (b - a) / max(a, b)
+    return scores.mean()
+
+
+def adjusted_rand_np(labels_a, labels_b):
+    """Adjusted Rand index: 1 = identical clusterings, about 0 = agreement by chance."""
+    _, ai = np.unique(np.asarray(labels_a), return_inverse=True)
+    _, bi = np.unique(np.asarray(labels_b), return_inverse=True)
+    table = np.zeros((ai.max() + 1, bi.max() + 1))
+    np.add.at(table, (ai, bi), 1)
+
+    def pairs(v):
+        return v * (v - 1) / 2
+
+    sum_table = pairs(table).sum()
+    sum_rows = pairs(table.sum(axis=1)).sum()
+    sum_cols = pairs(table.sum(axis=0)).sum()
+    expected = sum_rows * sum_cols / pairs(len(ai))
+    max_index = (sum_rows + sum_cols) / 2
+    if max_index == expected:
+        return 1.0
+    return (sum_table - expected) / (max_index - expected)
+
+# COMMAND ----------
+
 # MAGIC %md ## Model 2: Compare prediction models
 
 # COMMAND ----------
 
-from sklearn.dummy import DummyRegressor
-from sklearn.linear_model import LinearRegression, Ridge, Lasso
-from sklearn.tree import DecisionTreeRegressor
-from sklearn.ensemble import RandomForestRegressor
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
-from sklearn.model_selection import GridSearchCV, GroupKFold
-from sklearn.metrics import r2_score, mean_squared_error, mean_absolute_error
-
 x_cols = features + ["year"]
-tuned_models = ["Ridge", "Lasso", "Decision tree"]
+MODEL_NAMES = ["Baseline (predict the average)", "Linear regression", "Ridge",
+               "Lasso", "Decision tree", "Random forest"]
 
 
-def make_models():
-    folds = GroupKFold(n_splits=5)
-    models = {}
-    models["Baseline (predict the average)"] = DummyRegressor()
-    models["Linear regression"] = make_pipeline(StandardScaler(), LinearRegression())
-    models["Ridge"] = GridSearchCV(make_pipeline(StandardScaler(), Ridge()),
-                                   {"ridge__alpha": [0.1, 1, 10, 100]}, cv=folds)
-    models["Lasso"] = GridSearchCV(make_pipeline(StandardScaler(), Lasso(max_iter=10000)),
-                                   {"lasso__alpha": [0.001, 0.01, 0.1]}, cv=folds)
-    models["Decision tree"] = GridSearchCV(DecisionTreeRegressor(random_state=0),
-                                           {"max_depth": [3, 5, 8, 12]}, cv=folds)
-    models["Random forest"] = RandomForestRegressor(n_estimators=200, min_samples_leaf=20,
-                                                    random_state=0, n_jobs=-1)
-    return models
-
-
-def fit_model(name, model, x, y, groups):
-    if name in tuned_models:
-        model.fit(x, y, groups=groups)
-    else:
-        model.fit(x, y)
+def fit_model(name, x, y, groups):
+    """Fit one model by name. Ridge, Lasso and Decision tree are tuned with group CV first."""
+    if name == "Baseline (predict the average)":
+        return MeanRegressor().fit(x, y)
+    if name == "Linear regression":
+        return LinearRegressionNP().fit(x, y)
+    if name == "Ridge":
+        return tune_by_group_cv(RidgeNP, [{"alpha": a} for a in [0.1, 1, 10, 100]], x, y, groups)
+    if name == "Lasso":
+        return tune_by_group_cv(LassoNP, [{"alpha": a} for a in [0.001, 0.01, 0.1]], x, y, groups)
+    if name == "Decision tree":
+        return tune_by_group_cv(RegressionTree, [{"max_depth": m} for m in [3, 5, 8, 12]], x, y, groups)
+    if name == "Random forest":
+        return RandomForestNP(n_estimators=200, min_samples_leaf=20, random_state=0).fit(x, y)
+    raise ValueError("Unknown model: " + name)
 
 
 years = sorted(d["year"].unique())
@@ -504,34 +825,34 @@ print("Train:", int(years[0]), "to", min(test_years) - 1, "(", len(train), "rows
 x_train, y_train, train_groups = train[x_cols], train["log_rate"], train["tract_id"]
 x_test, y_test = test[x_cols], test["log_rate"]
 
-models = make_models()
+models = {}
 results = []
-for name in models:
-    model = models[name]
-    fit_model(name, model, x_train, y_train, train_groups)
+for name in MODEL_NAMES:
+    model = fit_model(name, x_train, y_train, train_groups)
+    models[name] = model
     train_pred = model.predict(x_train)
     pred = model.predict(x_test)
     tuned_setting = ""
-    if name in tuned_models:
+    if hasattr(model, "best_params_"):
         tuned_setting = str(model.best_params_)
     results.append({
         "model": name,
-        "train R2": r2_score(y_train, train_pred),
-        "test R2": r2_score(y_test, pred),
-        "RMSE (log scale)": mean_squared_error(y_test, pred) ** 0.5,
-        "MAE (filings per 100 renters)": mean_absolute_error(np.expm1(y_test), np.expm1(pred)),
+        "train R2": r2_score_np(y_train, train_pred),
+        "test R2": r2_score_np(y_test, pred),
+        "RMSE (log scale)": np.sqrt(mse_np(y_test, pred)),
+        "MAE (filings per 100 renters)": mae_np(np.expm1(y_test), np.expm1(pred)),
         "tuned setting": tuned_setting,
     })
 
 # Baseline: each tract's own past average
 tract_past_average = train.groupby("tract_id")["log_rate"].mean()
-past_pred = test["tract_id"].map(tract_past_average).fillna(y_train.mean())
+past_pred = test["tract_id"].map(tract_past_average).fillna(y_train.mean()).to_numpy()
 results.append({
     "model": "Baseline (tract's own past average)",
     "train R2": np.nan,
-    "test R2": r2_score(y_test, past_pred),
-    "RMSE (log scale)": mean_squared_error(y_test, past_pred) ** 0.5,
-    "MAE (filings per 100 renters)": mean_absolute_error(np.expm1(y_test), np.expm1(past_pred)),
+    "test R2": r2_score_np(y_test, past_pred),
+    "RMSE (log scale)": np.sqrt(mse_np(y_test, past_pred)),
+    "MAE (filings per 100 renters)": mae_np(np.expm1(y_test), np.expm1(past_pred)),
     "tuned setting": "",
 })
 
@@ -561,8 +882,8 @@ importance = pd.Series(rf.feature_importances_, index=x_cols).sort_values()
 axes[1].barh(importance.index, importance.values, color=blue)
 axes[1].set_title("Random forest: feature importance", loc="left")
 
-# Lasso coefficients
-lasso_coef = pd.Series(models["Lasso"].best_estimator_[-1].coef_, index=x_cols).sort_values()
+# Lasso coefficients (features are standardized, so they are comparable)
+lasso_coef = pd.Series(models["Lasso"].coef_, index=x_cols).sort_values()
 axes[2].barh(lasso_coef.index, lasso_coef.values, color=blue)
 axes[2].axvline(0, color=grey, linewidth=1)
 axes[2].set_title("Lasso coefficients (standardized)", loc="left")
@@ -585,17 +906,13 @@ add_check("Model 2: random forest train R2 minus test R2", round(rf_row["train R
 
 # Test on tracts the models have never seen
 x_all, y_all, groups_all = d[x_cols], d["log_rate"], d["tract_id"]
-new_tract_scores = {}
-for name in make_models():
-    new_tract_scores[name] = []
+new_tract_scores = {name: [] for name in MODEL_NAMES}
 
-for train_idx, test_idx in GroupKFold(n_splits=5).split(x_all, y_all, groups_all):
-    fold_models = make_models()
-    for name in fold_models:
-        model = fold_models[name]
-        fit_model(name, model, x_all.iloc[train_idx], y_all.iloc[train_idx], groups_all.iloc[train_idx])
-        pred = model.predict(x_all.iloc[test_idx])
-        new_tract_scores[name].append(r2_score(y_all.iloc[test_idx], pred))
+for train_idx, test_idx in group_kfold_indices(groups_all, n_splits=5):
+    for name in MODEL_NAMES:
+        fold_model = fit_model(name, x_all.iloc[train_idx], y_all.iloc[train_idx], groups_all.iloc[train_idx])
+        pred = fold_model.predict(x_all.iloc[test_idx])
+        new_tract_scores[name].append(r2_score_np(y_all.iloc[test_idx], pred))
 
 compare_rows = []
 for name in new_tract_scores:
@@ -703,25 +1020,22 @@ plt.show()
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## Model 4: k-means, grouping tracts into neighbourhood types
-# MAGIC One row per tract: the standardized features plus the tract's average eviction rate.
+# MAGIC ## Model 4: k-means
 
 # COMMAND ----------
 
-from sklearn.cluster import KMeans
 from matplotlib.patches import Patch
-from sklearn.metrics import silhouette_score, adjusted_rand_score
 
 tract_features = d.groupby("tract_id")[features + ["log_rate"]].mean()
-x_k = StandardScaler().fit_transform(tract_features)
+x_k = standardize(tract_features.to_numpy())
 
 k_values = [2, 3, 4, 5, 6, 7, 8]
 inertia = []
 silhouette = []
 for k in k_values:
-    km_try = KMeans(n_clusters=k, n_init=10, random_state=0).fit(x_k)
+    km_try = KMeansNP(n_clusters=k, n_init=10, random_state=0).fit(x_k)
     inertia.append(km_try.inertia_)
-    silhouette.append(silhouette_score(x_k, km_try.labels_))
+    silhouette.append(silhouette_np(x_k, km_try.labels_))
 
 fig, axes = plt.subplots(1, 2, figsize=(10, 3.5))
 axes[0].plot(k_values, inertia, color=blue, marker="o", linewidth=2)
@@ -736,7 +1050,7 @@ plt.show()
 
 # COMMAND ----------
 
-km = KMeans(n_clusters=k_clusters, n_init=10, random_state=0).fit(x_k)
+km = KMeansNP(n_clusters=k_clusters, n_init=10, random_state=0).fit(x_k)
 tract_features["cluster"] = km.labels_
 
 # Renumber clusters from lowest to highest eviction rate
@@ -773,15 +1087,15 @@ plt.show()
 # Stability across random seeds
 rand_scores = []
 for seed in [1, 2, 3, 4, 5]:
-    km_seed = KMeans(n_clusters=k_clusters, n_init=10, random_state=seed).fit(x_k)
-    rand_scores.append(adjusted_rand_score(km.labels_, km_seed.labels_))
+    km_seed = KMeansNP(n_clusters=k_clusters, n_init=10, random_state=seed).fit(x_k)
+    rand_scores.append(adjusted_rand_np(km.labels_, km_seed.labels_))
 print("Adjusted Rand index vs the main run:", np.round(rand_scores, 3))
 add_check("Model 4: lowest adjusted Rand index across seeds", round(min(rand_scores), 3),
           "Close to 1 means the clusters don't depend on the random start.")
 
 # Clusters from neighbourhood features only
-x_features_only = StandardScaler().fit_transform(tract_features[features])
-km_features = KMeans(n_clusters=k_clusters, n_init=10, random_state=0).fit(x_features_only)
+x_features_only = standardize(tract_features[features].to_numpy())
+km_features = KMeansNP(n_clusters=k_clusters, n_init=10, random_state=0).fit(x_features_only)
 tract_features["cluster_features_only"] = km_features.labels_
 
 rate_by_group = np.expm1(tract_features.groupby("cluster_features_only")["log_rate"].mean()).sort_values()
@@ -839,4 +1153,4 @@ save(checks_table, "checks_summary")
 # COMMAND ----------
 
 # MAGIC %md ## AI Usage Statement
-# MAGIC We used Claude (Opus 5.5, Anthropic) to help write the PySpark and Python code that combines the Eviction Lab, Chicago Health Atlas, LCBH and Cook County foreclosure data into one tract-by-year table, as permitted by CS483. Claude also wrote the code for our models (linear regression, ridge, lasso, decision tree, random forest and k-means) and the checks that test them. All AI-written code was run on our data, checked against the actual outputs, and edited by our team, and we wrote the final conclusions ourselves. 
+# MAGIC We used Claude (Opus 5.5, Anthropic) to help write the PySpark and Python code that combines the Eviction Lab, Chicago Health Atlas, LCBH and Cook County foreclosure data into one tract-by-year table, as permitted by CS483. Claude also wrote the code for our models (linear regression, ridge, lasso, decision tree, random forest and k-means) and the checks that test them. All AI-written code was run on our data, checked against the actual outputs, and edited by our team, and we wrote the final conclusions ourselves.
