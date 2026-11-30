@@ -362,9 +362,28 @@ For the section of the research prepared by Matthew, the following data cleaning
 
 Section Six: Methodology
 
+<ADD YOUR INFO HERE FOR GROUP WORK>
+
 Graduate Student Matthew Horowitz' section:
 
+Matthew was in charge of the two data questions regarding factors that affect home sale prices, and in turn if those factors also affect foreclosures, specifically a Sheriffs Deed. Home prices were interesting, since if one can sell a home at a sufficient price, then they can avoid a foreclosure, and thus there may be a connection between factors that affect home prices, and factors that predict a sheriffs deed.
+
+For this research, Matthew conducted two models that were deemed best for understanding the interplays:
+a) an OLS regression to predict home prices
+b) a logistic regression to predict a sheriffs deed (the log odds).
+
+
+
+
 Section Seven: Databricks Environment and Distributed Computing Libraries
+
+Each team member used their own free version of Databricks and replicated the:
+Catalog--cs483eviction
+Schema--raw and cleaned
+The same raw data.
+However each team member, with the approval of Professor Diazh maintained different schema--cleaned due to the limiations of a free account.
+
+All models were conducted using pyspark.ml libary in Databricks serverless environment to ensure distributed computing of models.
 
 Section Eigth: Evaluation of Models
 
