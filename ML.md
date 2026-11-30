@@ -483,7 +483,39 @@ Before the models could be run, (in File: MachineLearning Horowitz.ipynb), some 
     days_from_start	                       10.176621727691309
     lotsize	                               0.492600773959359
 
-    In examination, 
+        In examination, home_type and neighborhood seemed to be important features in this OLS, and thus, their respective variables in foreclosure_milwaukee will be examined for a logistic regression.
+    3. The foreclosure_milwaukee dataset was next prepared for the logitic regression for detecting the log-odds that a sheriffs deed will happen against other types of foreclosure deeds. As mentioned earlier in the report, this type of deed is court enforced thus once it occurs, a foreclosure will happen.
+        A. Home_type and neighborhood were drawn out into their own feature dataframe.
+        B. Dummy variables were created for both
+        C. A correlation matrix was run, similar to above
+<INSERT FIGURE>
+        And the following chart was produced of the top five correlations:
+    feature_1	            feature_2	                         corr
+    home_type_duplex	    home_type_single_family	             -0.880631657751086
+    home_type_single_family	neighborhood_woodlands	             -0.1184961058452822
+    home_type_single_family	neighborhood_bradley_estates         -0.10787580271595545
+    home_type_single_family	neighborhood_menomonee_river_hills    0.09786663915470697
+    home_type_duplex	    neighborhood_washington_park	      0.09013851701708607
+
+        Similar to above, using .8 as a cut-off, duplex and single family were inspected, and duplex dropped, after looking at counts.
+        D. Columns were renamed in accordance with pyspark.ml
+        E. The logistic regression was run.
+
+        Below is the ROC Curve, confusion matrix and metrics.
+
+<INSERT FIGURE ROC>
+<INSERT FIGURE CONFUSION>
+
+        Accuracy:                 0.6335
+        Precision (Class 1.0):    0.8158
+        Recall / Sensitivity (1): 0.6547
+        F1 Score (Class 1.0):     0.7264
+
+Concluding thoughts:
+
+Neither model was perfect, and that was to be expected. As noted in the 5Vs section, while the data had volume, velocity, value, veracity, and variety, the best quality data is unfortunatly the data that one must send away for due to legal constraints. But given the data avaiable, the following two things can be noted:
+
+
 
 Section Nine: Conclusion
 
