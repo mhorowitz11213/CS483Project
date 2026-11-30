@@ -70,10 +70,29 @@ Note: While all attempts were made to aquire data outside of tabular CSV format,
 Section Four: The 5 V's
 
 1. Volume:
+In order to best understand foreclosures, data sources need to be large enough and contain enough observations to gain a true fully developed understanding of foreclosures and their causes. As such the group employed the following dataset-sizes (descriptions of the columns and contents can be found in the volume section):
+
+    1.LCBH
+    2.
+    3. 
+<INSERT YOUR DATASET SIZES HERE>
+
+Graduate Student Matthew Horowitz' Dataset:
+For this research Matthew Horowitz used the following two datasets:
+    1. Milwaukee Foreclosure GitHub Repository Files--
+    ForeclosuresGeocoded(1).csv--36901 observations, size: 8255KB
+    ForeclosuresGeocoded(2).csv--450 observations, size: 16 KB
+    ForeclosuresGeocoded(3).csv--5634 observations, size: 209 KB
+    ForeclosuresGeocoded(4).csv--5223 observations, size: 213 KB
+    ForeclosuresGeocoded(5).csv--5223 observations, size: 212 KB
+    2. City of Milwaukee Homesales Files-- (these require renaming)
+    milwaukee_2010.csv--1922 observations, size: 221 KB
+    milwaukee_2020.csv--6355 observations, size: 872 KB
+For this section the  Milwaukee Foreclosure datasets and the city of Milwaukee homesales datasets are intended to be combined, creating two datasets of 36901 and 8277 observations respectively (see Section 5).
 
 
 2. Velocity:
-Our research uses datasets from several sources, whose data are collected and are updated at different periods. As such, the following must be accounted for:
+The research uses datasets from several sources, whose data are collected and are updated at different periods. As such, the following must be accounted for:
     1. The LCBH runs one of the most comprehensive eviction datasets, with over 8,000 records and 36 columns. But the data is not updated in frequently, or on a recurring schedule. The legal center updates in infrequent time periods, especially since COVID. Prior to COVID, the LCBH updated the dataset approximately every quarter.
     While this is not ideal, the quality of LCBH data--given they are one of the largest legal groups dedicated to foreclosures and evictions--means that this is data that cannot be ignored. Also, since the data was updated quite frequently prior to COVID, the team will focus on pre-covid datasets.
     2. Chicago Health Atlas, contains eviction data and its relationship to health indicators. Much of its evication data comes in yearly from the Cook County Sheriff's Office with supplemental informaton coming in monthly--or when available--from the Eviction Lab at Princeton University. The data acquired from the Chicago Health Atlas is some of the most up to date.
@@ -99,17 +118,99 @@ In terms of variety, the datasets selected come in both different formats and co
 Graduate Student Matthew Horowitz:
 
     1. Milwaukee Foreclosure GitHub Dataset:
-    This dataset was of CSV structure
+    This dataset was of CSV structure. It contains the following columns:
+        File1: ForeclosuresGeocoded (1).csv
+            -taxkey: unique key
+            -home_type: single family, condo, etc
+            -legal_doc: id for legal document
+            -foreclose_date: date of foreclosure
+            -forclose_year: year of foreclosure
+            -deed_type: sheriffs deed, city, etc.
+            -grantee_name: name of bank or institution indebted
+            -x: crs geocoordinates
+            -y: crs geocoordinates
+            -address: address
+            -year: year
+            -neighborhood: neighborhood of Milwaukee
+            -tract_2010: census tract for 2010
+            -tract_2020: census tract for 2020
+            -aldermanic_2022: aldermanic district in 2022
+        File2: ForeclosuresGeocoded (2).csv
+            -start_year: year of record
+            -aldermanic_2022: aldermanic district 2022
+            -foreclosures: foreclosures per aldermanic district
+            -foreclosures_per_1k: foreclosures per aldermanic district per 1k population
+        File3: ForeclosuresGeocoded (3).csv
+            -start_year: year of record
+            -neighborhood: neighborhood of Milwaukee
+            -privately_owned_parcels: number of privately owned parcels in neighborhood
+            -foreclosures: number of foreclosures per neighborhood
+            -foreclosures_per_1k: number of foreclosures per neighborhood per 1k
+        File4: ForeclosuresGeocoded (4).csv
+            -start_year: year of record
+            -tract_2010: 2010 census tract code
+            -privately_owned_parcels: number of privately owned parcels in census tract
+            -foreclosures: number of foreclosures in census tract
+            -foreclosures_per_1k: number of foreclosures in census tract per 1K
+        File5: ForeclosuresGeocoded (5).csv
+            -start_year: year of record
+            -tract_2020: 2020 census tract code
+            -privately_owned_parcels: number of privately owned parcels in census tract
+            -foreclosures: number of foreclosures in census tract
+            -foreclosures_per_1k: number of foreclosures in census tract per 1K
+
     2. City of Milwaukee Home Sales Dataset:
-    This datset was of CSV structure  
+    This datset was of CSV structure. It contains the following columns:
+        (note from the Milwaukee repository, the csv's are for year 2010 and 2020, you may be required to rename. For this report they were renamed milwaukee_2010.csv and milwaukee_2020.csv)
+        File1: milwaukee_2010.csv
+            -_id: identification number (1-1922)
+            -prop_type: type of property (ie residential)
+            -taxkey: taxpayer id number unique key
+            -address: address of property
+            -condoproject: name of condo development if named
+            -district: district of Milwaukee
+            -nbhd: neighborhood code
+            -style: style of home (ie Cape Cod)
+            -extwall: material of external wall
+            -stories: number of stories of unit
+            -year_built: year built
+            -nr_of_rms: number of rooms
+            -fin_sqft: finished square feet
+            -units: number of units in dwelling
+            -bdrms: number of bedrooms
+            -fbath: number of full baths
+            -hbath: number of half baths
+            -lotsize: size of lot
+            -sale_date: date of sale
+            -sale_price: price home sold for
+        File2: milwaukee_2020.csv
+            -_id: identification number (1-6355)
+            -propertyid: property id code
+            -proptype: type of property (ie residential)
+            -taxkey: taxpayer id number unique key
+            -address: address of property
+            -condoproject: name of condo development if named
+            -district: district of Milwaukee
+            -nbhd: neighborhood code
+            -style: style of home (ie Cape Cod)
+            -extwall: material of external wall
+            -stories: number of stories of unit
+            -year_built: year built
+            -rooms: number of rooms
+            -finishedsqft: finished square feet
+            -units: number of units in dwelling
+            -bdrms: number of bedrooms
+            -fbath: number of full baths
+            -hbath: number of half baths
+            -lotsize: size of lot
+            -saled_date: date of sale
+            -sale_price: price home sold for
+    The data used in this research contains a varied number of columns that capture all import aspects about a home in foreclosure, and homes sold. These datasets were selected for this very reason. Key to all good datasets is the variety of data attributes and data structures. Both data sets contained all of the important features necessary for determining factors that have an effect on sale price, with the intertion of connecting these features towards determining the likelihood of a foreclosure.
 
-
-For variety, there are different types, formats, and structures of data. Our project combines education, government, and legal sources to identify eviction patterns, neighborhood demographics, housing conditions, and more.
-    1. LCBH and Milwaukee: These datasets primarily contain structured tabular data. These records are generally organized in CSV         or spreadsheet formulas making them suitable for statistical analysis and data visualization.
-    2. Health Atlas: These are structured demographic and socioeconomic information like population estimates and household               characteristics. This allows us to compare eviction activity with characteristics of different communities.
     
+Data Structure Variety:
 
-Our data variety allows us to combine structured, semi-structured, and unstructured information to develop a better understanding of eviction patterns. We can also explore data through textual characteristics and visual through the images.
+The data variety used in this report allowed for research of the greatest breadth. Combining structured, semi-structured, and unstructured information, as was done, allowed for the development of a better understanding of eviction patterns. For this reason the above mentioned data sources were selected.
 
 4. Veracity:
 Our data comes from reliable academic, government, and legal institutions. These datasets were created by official authories who have been given the mandate to create and retain official documents, and thus these datasets can be seen to be of the highest caliber. Short of collecting data in the fields by ourselves, data collected by official governmental organizations and legal groups who rely on data they create for legal filings is of the highest quality. For this reason, these data sets were selected by the group for research. 
@@ -121,13 +222,12 @@ Graduate Student Matthew Horowitz:
 The two datasets from Milwaukee Foreclosure GitHub repository and City of Milwaukee Homesales were specifically selected because they come from reputable sources. The first comes from academic research put forth by Marquette University a leading academic institution, while the second comes from official filings then put out by the City of Milwaukee, an official government source. These two sources were selected due to their trustworthiness and expertise in the field.
 
 5. Value
-Our data is valuable because it shows where evictions happen, which demographics they affect, and what might help prevent them. Evictions in general can also cause immense financial strain on households that can become homeless or jobless due to the loss of an address for themselves and their families.
+The data is valuable because it shows where evictions happen, which demographics they affect, and what might help prevent them. It includes a rich set of features, as discussed earlier that the group feels truely capture the most important determinants of what causes a foreclosure.
 
-This data is also valuable because different legal groups throughout Chicago can also use these datasets to help them decide which neighborhoods to focus on first, such as where to offer free legal help, rental assistance, or tenant education. The LCBH data also breaks down data by ward, which allows for local members of the City Council of Chicago to visually see eviction rates in the areas they represent and push towards the local assembly for valid solutions that can help the people within areas that statistically need more support.
+This data is not only valuable to this project but to many other research goals as well. Legal groups can use this data to see where foreclosures are happening allowing said them decide which neighborhoods to focus on first, such as where to offer free legal help, rental assistance, or tenant education. The LCBH data also breaks down data by ward, which allows for local members of the City Council of Chicago to visually see eviction rates in the areas they represent and push towards the local assembly for valid solutions that can help the people within areas that statistically need more support.
 
-The data provides strong insight into clusters of neighborhoods with high eviction rates, such as the South Shore, which had the most filings and the highest rate in 2019. The addition of the HUD voucher data also lets us test whether areas with many housing-voucher households have different eviction rates compared to areas with fewer housing-voucher households. We can also see trends over years of data to see if eviction filings changed the fastest throughout a period of time. 
-
-The data is also valuable in the aspects of different formats of data visualization. For example, the MIT Places365 dataset contains about 1.8 million labeled images across 365 types of scenes. Adding different styles of datasets such as court filings, census data, voucher counts, and images gives a broader representation, as it allows us to see all of the sources against each other in a clearer format. This also makes our data more accurate, as we are not biasing our data into one specific dataset that may trend towards one specific opinion. 
+Graduate Student Matthew Horowitz:
+In addition to the value of data discussed by the group as a whole, the Milwaukee data sets also add deep richness to understanding homesales and foreclosures in Milwaukee, another midwestern city. Realtors and policy makers may want to know where homes are selling, and for how much. Realtors can use this either to sell homes and make money, or use this to help the city figure out which neighborhoods or homes may soon experience foreclosures. Policy makers may find homesales information helpful, not only to stave off foreclosures, but home sales and values also contribute to future tax base, knowledge that policy makers might find useful outside the boundaries of this research.
 
 
 Section Five: Data Cleaning and Preparation
@@ -151,9 +251,7 @@ The models
 
 
 
-Errors, Outdated Info, & Biases
-    Bias: Court records only capture formal filings and don't include informal evictions like lockouts or tenants leaving early. Data from 2020–2022 is also  skewed by COVID-19 and the Milwaukee dataset ends in 2022.
-    Measurement & Errors: Health Atlas rates rely on Census ACS estimates that have margins of error, Places365 has web-scraping geographic biases, and handwritten court forms can have errors.
+
 
 
 
