@@ -1,6 +1,6 @@
 Matthew Horowitz Rana Aslam Ramon Vazquez Nick Laird
 
-ML Report
+ML Report--Team One: Foreclosures in the Midwest
 
 Section One: Research Topic and Questions
 
@@ -300,22 +300,65 @@ For the section of the research prepared by Matthew, the following data cleaning
                 City of Milwaukee	         202
                 bank	                     70
                 
-              8. Finally, neighborhood counts were inspected both all neighborhoods and the top 10, showing a heavy skew towards:
+              8. Next, neighborhood counts were inspected both all neighborhoods and the top 10, showing a heavy skew towards:
+              
 <INSERT FIGURE>
-            neighborhood	       count
-            OLD NORTH MILWAUKEE	   932
-            SILVER SPRING	       763
-            FRANKLIN HEIGHTS	   718
-            SHERMAN PARK	       697
-            HAMPTON HEIGHTS	       656
-            SAINT JOSEPH	       586
-            LINCOLN CREEK	       570
-            UPTOWN	               477
-            AMANI	               455
-            ROOSEVELT GROVE	       430
+                neighborhood	       count
+                OLD NORTH MILWAUKEE	   932
+                SILVER SPRING	       763
+                FRANKLIN HEIGHTS	   718
+                SHERMAN PARK	       697
+                HAMPTON HEIGHTS	       656
+                SAINT JOSEPH	       586
+                LINCOLN CREEK	       570
+                UPTOWN	               477
+                AMANI	               455
+                ROOSEVELT GROVE	       430
 
+                9. Finally, foreclosures by tract were examined with box plots to see if census tracts experienced a decrease in the median number of foreclosures between 2010 during the global financial crisis and 2020. The data shows that in 2020 the median count of foreclosures by tract was 17, while in 2020 it was 2. This may be useful in time series tests.
+<INSERT FIGURE>
 
         c. milwaukee_2010 and milwaukee_2020 datasets
+            1. Columns and datatypes were inspected so that the datasets could be merged on axis=0. Propertyid was dropped as it does not in milwaukee_2010 dataset. Number of rooms and finished square feet were renamed to match the milwaukee_2010 dataset.
+            2. Year 2010 and 2020 were added to the datasets respectively so that it could be easier to track which set the data came from once merged.
+            3. extwall was dropped due to the large number of missing observations and the fact that data values could not be imputed, as its too difficult to guess what type of exterior wall a house has.
+            4. Condoproject is a variable that stores the name of a condo. But if there is no condo, then it is null. Because this data could be useful, null values were imputed with "not a condo".
+            5. Missing values were again checked, and none were found.
+            6. Data types were checked so that types in milwaukee_2010 matched with  the columns in milwaukee_2020 which is necessary for a merge.
+            7. The data was then merged and 8243 observations were recorded.
+            8. Next duplicate taxkeys were checked in a similar method to merged_df. Duplicates on the same date were dropped leaving 8055 records.
+            9. The distribution of year built was plotted as a bar chart. While not necessarily interesting, wanted to see if it followed a fairly normal distribution.
+<INSERT FIGURE>
+            10. Condo vs non-condo was counted and plotted as a bar chart
+<INSERT FIGURE>
+            11. Districts were plotted to see if there were any outliers in districts of home sales. Data showed districts 5 and 11 had more sales then other districts but the data wasn't too skewed.
+<INSERT FIGURE>
+            12. Bedrooms were plotted using a bar chart, which showed few homes with more than 6 bedrooms, and as such these homes were removed.
+<INSERT FIGURE>
+<INSERT FIGURE>
+            13. The process was repeated with full and half bathrooms, with only 1 and 2 full bathrooms retained due to skew and 0,1,2 half bathrooms retained also due to skew.
+<INSERT FIGURE>
+<INSERT FIGURE>
+<INSERT FIGURE>
+<INSERT FIGURE>
+            14. Similarly, stories were plotted using a bar chart and only 1, 1.5, and 2 stories were retained, due to skew.
+<INSERT FIGURE>
+<INSERT FIGURE>
+            15. Next sales price was inspected. This is expected to be a target variable for an Ordinary Least Squares Regression (Section 6). A boxplot was created showing an IQR from $0-$500,000, but with a cluster of sales up to $1,000,000. However before removing any sales records above, more data was explored.
+<INSERT FIGURE>
+            13. Box plots were created to show distribution of home price by neighborhood. The data looked fairly heterogenous with a few neighborhoods with distributions of data exceeding other neighborhoods. These neighborhoods were inspected, and via Google search showed to be neighbhorhoods by the water.
+<INSERT FIGURE>
+            14. Using neighborhood code, the highest and lowest IQR, median, and sale prices were examined. This showed that:
+            Priciest subselection (by neighborhood):
+            -IQR (high)- $591,250 median $1,625,000, and max price $2,200,000
+            Lowest subselection (by priced neighborhood):
+            -IQR (low)-$0 median $25,500 min price $0
+<INSERT FIGURE OF PRINTOUT>
+            15. Boxplots were created for price by number of bedrooms, full bathrooms, and half bathrooms. All three showed data clustered up to    $1,000,000 range, with some tightly held sales points up to the         $1,500,000 range after which everything else is an outlier. Above        $1,500,000 all observations were removed as outliers.
+<INSERT FIGURE>
+<INSERT FIGURE>
+<INSERT FIGURE>
+        d. The foreclosure dataset was called foreclosures_milwaukee and the sales set was called sales_2010_2020 and both were written out to cleaned.
 
 Section Six: Methodology
 
