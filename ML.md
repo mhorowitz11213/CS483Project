@@ -252,8 +252,70 @@ For the section of the research prepared by Matthew, the following data cleaning
             a. Since taxkey was the primary key, a count distinct was run to see if there were any duplicates. There were 7216. But a house could fall into foreclosure multiple times, so not all 7126 could be removed. Instead, the data was grouped by taxkey and date. If a taxkey fell in the same date, it could be assumed that there were multiple filings regarding same foreclosure, and thus these duplicates, 216 were removed.
             b. Next, records with missing values were calculated, per column which ranged from 0-4980. Removing all 4980 records (7 percent) of overall data is not ideal, but was done given limited domain knowledge and lack of knowledge on what could ideally be imputed.
             c. Next, data types were inspected. Foreclose_date, was converted to date time, x was converted to float64 and tract_2020 was converted to string to ensure data consistency.
-            d. Next, basic descriptive statistics were conducted. 
+            d. Next, basic descriptive statistics were conducted. These descriptive statistics were run to both better understand the distribution of data and to detect outliers or other issues.
+                1. First counts of home_types were generated:
+                     home_type  count
+                        single family  19972
+                        duplex         9431
+                        condo          1688
+                        triplex+        562
+                    And, given this data is categorical a bar chart was created:
+                    <INSERT FIGURE>
+                    This distribution showed that triplex+ had few to no observations in proportion to the other three categories, which could affect models (see next section). Thus observations related to this category were removed.
+                2. Next, counts for legal documents were run, just to see distribution, but otherwise this is an uniteresting feature.
+                3. Next, foreclosure years were inspected. Dates were not inspected because they were too granular. The counts were printed and again because this data was categorical distribution of years were created as a bar chart:
+                <INSERT FIGURE>
+                Since the City of Milwaukee data came from 2010, during the financial crisis which started in housing in 2005, and due to the heavy tail in data distribution, it was decided to only include from years 2005 on, and other observations were dropped creating a more normal like distribution:
+                <INSERT FIGURE>
+                4. Next deed types were looked at, with counts by type and bar charts created. This showed that there were 166 types, though most were of type sheriffs deed (which is the deed issued when a court orders a foreclosure). Note: this type of deed, which if one is likely to fall into foreclosure, guarantees a foreclosure as it is a court order, relative to other deeds listed where negotiation is still possible, like 'judgements' (Google Gemini search).
+                After printing out, the top 6 were then again inspected via bar chart to see a more detailed view of the data amongst the top 5 frequencies. Since there were too few deed types all others were removed, as they could affect models due to skew and because at this time, no knowledge was known about what to impute these with.
+                <INSERT FIGURE>
+                <INSERT FIGURE>
+                5. Similarly, grantee names were also inspected, and found to be heterogenous. They were plotted, and given categorical, as bar charts and then the top 10 were inspected though no data removed.
+                <INSERT FIGURE>
+                <INSERT FIGURE>
+                6. Next foreclosures were converted from CRS to geoencodings and then plotted in an interactive map using Transformer. The data showed that much of the foreclosures happened further away from the lake. A quick cross check with Zillow showed that homes where foreclosures tended to take place have lower home sales prices, which is what one would expect.
+                7. Comparisons were made between status of homeownership before and after foreclosure to see if any time series analysis could be warranted. As the data is categorical bar charts were created.
+                <INSERT FIGURE>
+                <INSERT FIGURE>
+                Before Foreclosure:
+                status_before_foreclosure	    count
+                owner occupied	                14565
+                City of Milwaukee landlord	    4968
+                suburbs landlord	            1612
+                outside WI landlord	            962
+                rest of Wisconsin landlord	    313
+                no parcel record	            124
+                bank	                        67
+                City of Milwaukee	            30
 
+                After Foreclosure:
+                status_2022	                 count
+                owner occupied	             10493
+                City of Milwaukee landlord	 5133
+                suburbs landlord	         2691
+                outside WI landlord	         2662
+                rest of Wisconsin landlord	 747
+                no parcel record	         422
+                City of Milwaukee	         202
+                bank	                     70
+                
+              8. Finally, neighborhood counts were inspected both all neighborhoods and the top 10, showing a heavy skew towards:
+<INSERT FIGURE>
+            neighborhood	       count
+            OLD NORTH MILWAUKEE	   932
+            SILVER SPRING	       763
+            FRANKLIN HEIGHTS	   718
+            SHERMAN PARK	       697
+            HAMPTON HEIGHTS	       656
+            SAINT JOSEPH	       586
+            LINCOLN CREEK	       570
+            UPTOWN	               477
+            AMANI	               455
+            ROOSEVELT GROVE	       430
+
+
+        c. milwaukee_2010 and milwaukee_2020 datasets
 
 Section Six: Methodology
 
