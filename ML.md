@@ -12,6 +12,8 @@ In particular, this report is namely interested in answering the following Quest
 
 1. What causes a foreclosure? What are the key features or aspects of the housing market that best predict if a foreclosure will occur?
 
+2. <ADD ANOTHER RESEARCH QUESTION>
+
 
 In addition to the above research question, graduate student Matthew Horowitz built onto the research by looking at the following two questions:
 
@@ -56,55 +58,67 @@ The tabular data for this project comes from:
     3. City of Milwaukee provided dataset. The two datasets used are for years 2010 and 2020 covering the two periods that best match the data from the Milwaukee foreclosure dataset. This dataset is comprised of 21 columns of different features of a home, plus geographic info and tax id (which will allow for a join on the GitHub provided data), with 1922 records for 2010 and 6355 records for 2020.
 
 JSON:
-
+<ADD JSON INFO HERE>
 
 
 Web Scrapped:
 
+<ADD DATA ACQUIRED THROUGH WEB SCRAPPING HERE. RANA I BELIEVE YOU SAID YOU ADDED WEBSCRAPPED DATA>
+
+Note: While all attempts were made to aquire data outside of tabular CSV format, the group began to realize that in the domain of foreclosures, evictions, and legal data, most datasets are tabular. This is most likely an aspect of the domain itself, and what researchers in the field demand. The group notes that when possible, JSON and Web Scrapped data were examined to add richness to datasources studied. 
+
 Section Four: The 5 V's
 
-1. Veracity:
-Our data comes from reliable academic, government, and legal institutions. However, the housing and court sources rely on municipal clerk entries and legal templates built for administration rather than statistical analysis. 
-Missing Values, Duplicates, & Inconsistencies
-    LCBH, Milwaukee, Health Atlas: Contain duplicate filings, unstandardized addresses and landlord LLC names, and not much data in low-population areas
-    Places365: Contains near duplicate images, corrupted files, and very similar  labels such as apartment_building vs. residential_neighborhood for the same house
-    Illinois Court Forms: dates contain unstructured text and checkboxes
+1. Volume:
 
-Errors, Outdated Info, & Biases
-    Bias: Court records only capture formal filings and don't include informal evictions like lockouts or tenants leaving early. Data from 2020–2022 is also  skewed by COVID-19 and the Milwaukee dataset ends in 2022.
-    Measurement & Errors: Health Atlas rates rely on Census ACS estimates that have margins of error, Places365 has web-scraping geographic biases, and handwritten court forms can have errors.
-Cleaning & Preprocessing Plan
-    Normalize addresses and combine multi defendant cases by (Case_ID, Address, Date)
-    Filter out commercial properties and add time indicators to separate COVID-19  years from baseline trends
-    Clean Images & Forms: Drop corrupted/duplicate images using perceptual hashing and resize tensors to 224×224. Use PDF parsers with strict validation to normalize dates to YYYY-MM-DD
-    
+
 2. Velocity:
-Our research uses datasets from several sources. Velocity is the speed at which data is collected, updated, and made available. These sources are not updated at the same rate which can affect how quickly we identify and analyze changes in trends.
-    The datasets used in this research are all fairly large:
-    1. LCBH datasets contain multiple files over over 8,000 records and 36 columns.
-    2. For LCBH and Milwaukee Eviction dataset, they are not updated in real time and are added as eviction cases are filed and         processed. This means that there may be delays when an eviction occurs and when the information becomes available.
-    3. Health Atlas: This data is updated periodically. American Community Survey estimates are released annually which means that      recent changes may not be seen immediately. 
-    4. MIT: This MIT dataset has a static image dataset containing approximately millions of labeled images across categories. It       does not continuously receive new information, so its images may not represent recent neighborhood changes.
-    4. Illinois Courts: This website periodically updates its eviction forms. We will track approval dates and make sure we use         the appropriate versions when extracting information.
+Our research uses datasets from several sources, whose data are collected and are updated at different periods. As such, the following must be accounted for:
+    1. The LCBH runs one of the most comprehensive eviction datasets, with over 8,000 records and 36 columns. But the data is not updated in frequently, or on a recurring schedule. The legal center updates in infrequent time periods, especially since COVID. Prior to COVID, the LCBH updated the dataset approximately every quarter.
+    While this is not ideal, the quality of LCBH data--given they are one of the largest legal groups dedicated to foreclosures and evictions--means that this is data that cannot be ignored. Also, since the data was updated quite frequently prior to COVID, the team will focus on pre-covid datasets.
+    2. Chicago Health Atlas, contains eviction data and its relationship to health indicators. Much of its evication data comes in yearly from the Cook County Sheriff's Office with supplemental informaton coming in monthly--or when available--from the Eviction Lab at Princeton University. The data acquired from the Chicago Health Atlas is some of the most up to date.
+    3. <RANA, NICK, AND RAMON, ADD ANY ADDITIONAL INFO AND INFO ON THE FINAL DATA SOURCES HERE>
 
-Our data is updated at different frequencies. This means some information may be more recent than others. This can make it difficult to compare datasets for the same year or identify immediate changes. To address these limitations, we shall consider the publication dates and time periods of the datasets when analyzing them. We will align the datasets by year whenever possible. We will identify gaps between lastest data. Although our datasets are not updated in realtime, we have enough historical data.
+    Graduate Student Matthew Horowitz
+
+    1. Milwaukee Foreclosure GitHub repository. The dataset acquired from this respository was last updated in 2024. While the data isn't the newest, it was last updated almost two years ago, it does represent one of the most comprehensive datasets on foreclosures in a midwestern city, with strong documentation. During his research process, researcher John D Johnson frequently updated datasets--as evidenced by his GitHub repository--, and thus any concerns about the "newness" of data had to be weighed against the strength of this dataset. Given that the data is just under two years of age, and given the strength of the dataset and the data it captured, it was decided that it was best to included it.
+
+    2. City of Milwaukee Home Sales Dataset. This dataset is updated frequently, with a final year end codification--the last fully completed dataset is for 2025--. For this research, Matthew selected data from years 2010 and 2020. While they are not the newest, the Milwaukee Foreclosures GitHub repository dataset included specific data from census years 2010 and 2020. Because the newest finalized dataset, 2025, was conducted after the 2020 census, careful consideration of what years to include were undertaken by both the group and by Matthew himself. In order to ensure consistency with the Milwaukee Foreclosure GitHub project, years 2010 and 2020 were selected both to match the census data and also to potentially see the effects of the 2008 recession itself. While this does mean that the data provided by the Milwaukee Home Sales Data is slightly out of date, that was an unfortuate but necessary tradeoff to ensure that the best data integration and cross-examination could be made.   
+
+Overall Comments on Velocity:
+
+The data is updated at different frequencies. This means some information may be more recent than others. This can make it difficult to compare datasets for the same year or identify immediate changes. To address these limitations, the group considered the publication dates and time periods of the datasets when analyzing them. Data was selected that was both the most recent, but also that could be aligned with as much of the other data, by year, as possible. We will identify gaps between lastest data. Finally, our data includes recent data and some historical data, which added richness to the research.
+The datasets selected also include a mix of static and real time data. Groups like LCBH, the City of Chicago, Cook County, and the Health Atlas update regularly. Much of the research provided herein can be replicated with newer data added. Ideally, this research would include up to date live data. Unfortunately, after scouring high quality datasets related to both foreclosures and evictions, it became obvious that the best quality data comes from static datasets, that if updated, are done on a delay.
 
 3. Variety
+In terms of variety, the datasets selected come in both different formats and contain a wide range of data.
+    1. LCBH
+    2. Chicago Health Atlas
+    3. <INSERT FINAL DATA INFO HERE>
+
+Graduate Student Matthew Horowitz:
+
+    1. Milwaukee Foreclosure GitHub Dataset:
+    This dataset was of CSV structure
+    2. City of Milwaukee Home Sales Dataset:
+    This datset was of CSV structure  
+
+
 For variety, there are different types, formats, and structures of data. Our project combines education, government, and legal sources to identify eviction patterns, neighborhood demographics, housing conditions, and more.
     1. LCBH and Milwaukee: These datasets primarily contain structured tabular data. These records are generally organized in CSV         or spreadsheet formulas making them suitable for statistical analysis and data visualization.
     2. Health Atlas: These are structured demographic and socioeconomic information like population estimates and household               characteristics. This allows us to compare eviction activity with characteristics of different communities.
-    3. MIT: There is unstructured visual data. It has visual information that can't be shown by numbers alone.
-    4. Illinois Courts: These sources contain semi-structured legal documents in PDF formatting.
+    
 
 Our data variety allows us to combine structured, semi-structured, and unstructured information to develop a better understanding of eviction patterns. We can also explore data through textual characteristics and visual through the images.
 
-4. Veracity
-For veracity, we are looking at the quality, accuracy, consistency, and reliability of our data. These sources provide valuable information, but we need to take advantage of it through our case for statistical analysis. We must identify information that is most important to us.
-    1. LCBH, Milwaukee, and Health Atlas: These datasets may contain duplicate eviction filings and variations in landlord names          due to different LLC or property management companies. Some geographic areas may also have limited information like                neighborhoods with small populations.
-    2. MIT: This dataset may contain duplicate images, corrupted files, and inconsistent scene labels. Image classification may be        less consistent depending on how images are labelled and what is being analyzed.
-    3. Illinois Courts: Extracting information from PDF files may introduce errors that we need to consider.
+4. Veracity:
+Our data comes from reliable academic, government, and legal institutions. These datasets were created by official authories who have been given the mandate to create and retain official documents, and thus these datasets can be seen to be of the highest caliber. Short of collecting data in the fields by ourselves, data collected by official governmental organizations and legal groups who rely on data they create for legal filings is of the highest quality. For this reason, these data sets were selected by the group for research. 
 
-To improve reliability, we will need to make sure our data is clean. We will need to normalize data and identify duplicates. Cleaning, Standardizing, and validating the data to reduce errors and ensure data reliability is important.
+That is not to say that the data is perfect. Null values, extreme outliers, and errors including coding errors exist. In the next section, the group will discuss how these errors were handled, to the best of our ability, noting the limited domain knowledge members of the team possess.
+
+Graduate Student Matthew Horowitz:
+
+The two datasets from Milwaukee Foreclosure GitHub repository and City of Milwaukee Homesales were specifically selected because they come from reputable sources. The first comes from academic research put forth by Marquette University a leading academic institution, while the second comes from official filings then put out by the City of Milwaukee, an official government source. These two sources were selected due to their trustworthiness and expertise in the field.
 
 5. Value
     Our data is valuable because it shows where evictions happen, which demographics they affect, and what might help prevent them. Evictions in general can also cause immense financial strain on households that can become homeless or jobless due to the loss of an address for themselves and their families.
@@ -137,7 +151,9 @@ The models
 
 
 
-
+Errors, Outdated Info, & Biases
+    Bias: Court records only capture formal filings and don't include informal evictions like lockouts or tenants leaving early. Data from 2020–2022 is also  skewed by COVID-19 and the Milwaukee dataset ends in 2022.
+    Measurement & Errors: Health Atlas rates rely on Census ACS estimates that have margins of error, Places365 has web-scraping geographic biases, and handwritten court forms can have errors.
 
 
 
