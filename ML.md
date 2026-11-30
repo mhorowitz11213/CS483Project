@@ -394,17 +394,19 @@ Graduate Student Matthew Horowitz' section:
 
 Before the models could be run, (in File: MachineLearning Horowitz.ipynb), some final preprocessing and checks were conducted to ensure robust models.
 
-    1. First, data types were inspected to make sure there were no issues with the datasets.
-    2. Next, based on the descriptive statistics, the following identifiers, but non contributing variables were dropped:
-    -_id
-    -taxkey
-    -address
-    -condoproject
-    -sale_price
-    -year_of_data
-    3. Style was cleaned up to remove one odd record
-    4. Dummy variables were created to ensure the OLS regression would run, for property type and style.
-    5. A correlation matrix was run to ensure that none of the predictor variables were correlated.
+    1. First, both the foreclosures_milwaukee and sales_2010_2020 datasets were read in from schema cleaned.
+    2. Next, the sales_2010_2020 data was prepared for an Ordinary Least Squares regression to predict sales prices.
+        A. Next, data types were inspected to make sure there were no issues with the datasets.
+        B. Next, based on the descriptive statistics, the following identifiers, but non contributing variables were dropped:
+        -_id
+        -taxkey
+        -address
+        -condoproject
+        -sale_price
+        -year_of_data
+        C. Style was cleaned up to remove one odd record
+        D. Dummy variables were created to ensure the OLS regression would run, for property type and style.
+        E. A correlation matrix was run to ensure that none of the predictor variables were correlated.
 <INSERT FIGURE>
     Top Correlations (either positive or negative):
     feature_1	      feature_2	              corr
@@ -414,10 +416,10 @@ Before the models could be run, (in File: MachineLearning Horowitz.ipynb), some 
     stories	          finishedsqft	           0.6586503236006164
     finishedsqft	   units	               0.6199707326046059
 
-    Using the general rule of not having feature set with correlations exceeding .8, either condo_y_n or proptype_residential had to be removed. After looking at skew of counts and Google searching which feature is really more important, condo_y_n was removed.
-    6. Column names were cleaned up in accordance with pyspark.ml
-    7. A train and test set were created
-    8. An OLS regression was run with full features, trimmed features, top 20 univariate, and ridge regression (with L2 regularization). The best was selected based on test set R2 score and Akaike Information Criterion (AIC), with coding help from Gemini (only previous experience doing this was with Scikit Learn and R both of which use built in packages).
+        Using the general rule of not having feature set with correlations exceeding .8, either condo_y_n or proptype_residential had to be removed. After looking at skew of counts and Google searching which feature is really more important, condo_y_n was removed.
+        F. Column names were cleaned up in accordance with pyspark.ml
+        G. A train and test set were created
+        H. An OLS regression was run with full features, trimmed features, top 20 univariate, and ridge regression (with L2 regularization). The best was selected based on test set R2 score and train Akaike Information Criterion (AIC), with coding help from Gemini (only previous experience doing this was with Scikit Learn and R both of which use built in packages).
 
     The output can be found below:
     model	                          n_features	train_aic	test_rmse	test_r2
@@ -425,6 +427,63 @@ Before the models could be run, (in File: MachineLearning Horowitz.ipynb), some 
     Trimmed Features (OLS)	          47	         131134.24	 60114.71	0.5707
     Top 20 Univariate (OLS)	          20	         131426.9	 61622.16	0.5489
     All Features (Ridge regParam=10)  49	         131109.01	 60312.43	0.5679
+
+    Using the best test R2, and the third lowest train AIC (all number were close), the trimmed features OLS regression was selected, an in effect it showed that the 47 selected features contributed to explaining around 57.07% of all varaition in home prices.
+
+        I. Next, the feature coefficients were examined to see which features contributed the most, and also to see if any of these features could be found in the foreclosure dataset, thus implying a link between sales price predictors and sheriffs deed predictors.
+
+    Features:
+    feature	                              coefficient
+    intercept                             -992,481.94
+    style_unkwn	                           408581.3028316186
+    style_condo_bi_tri_level	          -131917.11827915531
+    style_condo_ranch	                  -123814.39218595256
+    style_multiple_residential_bldgs	  -94101.08843604474
+    style_low_rise_1_3_stories	          -93266.16220539159
+    style_mixed_styles	                  -80229.61949711217
+    style_warehouse	                       75978.02856638025
+    style_condo_townhouse	              -75594.52182264328
+    units	                              -70947.25836028051
+    style_high_rise_12_stories	           70161.49464737669
+    style_mid_rise_4_12_stories	           66514.66486718121
+    style_triplex	                      -63540.19084999783
+    style_duplex	                      -52363.88408195478
+    style_duplex_cottage	              -48841.73893864839
+    style_dplx_bungalow	                  -45986.80283846845
+    proptype_exempt	                      -42057.02114515049
+    style_rm_or_rooming_house	           38809.27854574811
+    style_townhouse	                      -37288.96787263064
+    fbath	                               33992.98365145894
+    style_res_o_s_1_story	               31852.985561240675
+    style_duplex_o_s	                  -30915.99180416989
+    style_bi_level	                      -29615.574561442216
+    stories	                              -24938.987069061997
+    style_condo_duplex	                  -23380.540469049978
+    style_cottage	                      -22833.017812949958
+    style_tudor	                           22001.02095723293
+    style_milwaukwee_bungalow	          -21161.953438038534
+    style_apartment_mix	                  -20310.451596574345
+    style_res_o_s_a_1_2	                  -19571.42713776896
+    style_split_level	                  -17818.85008866466
+    style_residence_o_s_2sty	           17237.37541859032
+    hbath	                               13921.200116331727
+    bdrms	                              -13466.267305188758
+    style_hi_rise	                      -12977.830902784848
+    style_colonial	                       12698.599275692806
+    proptype_residential	               10891.543874968265
+    style_ranch	                           8865.997698856856
+    style_high_rise	                      -8282.853054475352
+    style_duplex_n_s	                  -7395.568711327425
+    style_residence_o_s	                  -6495.950957616673
+    district	                          -1568.3675500258987
+    year_built	                           505.32709908970185
+    rooms	                              -193.19512881028544
+    finishedsqft	                       128.30700935009114
+    nbhd	                               22.89938840825407
+    days_from_start	                       10.176621727691309
+    lotsize	                               0.492600773959359
+
+    In examination, 
 
 Section Nine: Conclusion
 
