@@ -73,7 +73,7 @@ Section Four: The 5 V's
 In order to best understand foreclosures, data sources need to be large enough and contain enough observations to gain a true fully developed understanding of foreclosures and their causes. As such the group employed the following dataset-sizes (descriptions of the columns and contents can be found in the volume section):
 
     1.LCBH
-    2.
+    2. Chicago Health Atlas and Princeton EvictionLab (5.5mb)
     3. 
 <INSERT YOUR DATASET SIZES HERE>
 
@@ -112,7 +112,8 @@ The datasets selected also include a mix of static and real time data. Groups li
 3. Variety
 In terms of variety, the datasets selected come in both different formats and contain a wide range of data.
     1. LCBH
-    2. Chicago Health Atlas
+    2. Chicago Health Atlas and Princeton EvictionLab
+        The Chicago Health Atlast dataset covers 806 tracts and includes socioeconomic and housing disparities. These include Median               Household Income, Poverty Rate, Housing Cost Burden, Social Vulnerability Index, judgements, avg judgement rate, filings, and avg          filing rate. Merging that snapshot with Princeton Eviction Lab's 2000–2018 historical panel expands the dataset from a single year         into a 19-year sereies standardized to 2020 tract boundaries, adding year-by-year eviction filings, judgment counts, filing and            eviction rates, and matched historical Census including renter-occupied household counts, rent burden, median gross rent, property         values, and racial/ethnic demographics. 
     3. <INSERT FINAL DATA INFO HERE>
 
 Graduate Student Matthew Horowitz:
