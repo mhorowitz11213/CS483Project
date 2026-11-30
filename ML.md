@@ -73,7 +73,7 @@ Section Four: The 5 V's
 In order to best understand foreclosures, data sources need to be large enough and contain enough observations to gain a true fully developed understanding of foreclosures and their causes. As such the group employed the following dataset-sizes (descriptions of the columns and contents can be found in the volume section):
 
     1.LCBH
-    2. Chicago Health Atlas and Princeton EvictionLab (5.5mb)
+    2.
     3. 
 <INSERT YOUR DATASET SIZES HERE>
 
@@ -487,7 +487,7 @@ Before the models could be run, (in File: MachineLearning Horowitz.ipynb), some 
         In examination, home_type and neighborhood seemed to be important features in this OLS, and thus, their respective variables in foreclosure_milwaukee will be examined for a logistic regression.
     3. The foreclosure_milwaukee dataset was next prepared for the logitic regression for detecting the log-odds that a sheriffs deed will happen against other types of foreclosure deeds. As mentioned earlier in the report, this type of deed is court enforced thus once it occurs, a foreclosure will happen.
         A. Home_type and neighborhood were drawn out into their own feature dataframe.
-        B. Dummy variables were created for both
+        B. Dummy variables were created for both features and Sheriff sales which were coded 1 and all other sales coded 0.
         C. A correlation matrix was run, similar to above
 <INSERT FIGURE>
         And the following chart was produced of the top five correlations:
@@ -514,13 +514,13 @@ Before the models could be run, (in File: MachineLearning Horowitz.ipynb), some 
 
 Concluding thoughts:
 
-Neither model was perfect, and that was to be expected. As noted in the 5Vs section, while the data had volume, velocity, value, veracity, and variety, the best quality data is unfortunatly the data that one must send away for due to legal constraints. But given the data avaiable, the following two things can be noted:
+The models were able to predict the majority of the variation in the datasets, and both showed that there is an interplay between home sales sheriffs deeds with  home types and neighborhoods playing an outsized role in predicting each.
+
+Neither model was perfect, and that was to be expected. As noted in the 5Vs section, while the data had volume, velocity, value, veracity, and variety, the best quality data is unfortunatly the data that one must send away for due to legal constraints. But given the data avaiable, this section of the report recommends policy makers look at neighborhoods and hometypes to see where foreclosures are likely to happen, so that they can be minimized.
 
 
 
 Section Nine: Conclusion
-
-The models
 
 
 
