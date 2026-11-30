@@ -372,7 +372,7 @@ For this research, Matthew conducted two models that were deemed best for unders
 a) an OLS regression to predict home prices
 b) a logistic regression to predict a sheriffs deed (the log odds).
 
-
+Given Matt's elementary knowledge of pyspark.ml other models such as random forrests for predicting a sheriffs deed was run in R first, given background knowledge of R, and was unable to get model to converge. Thus the above two models, which are suitable for a) predicting a target value--sales price, or type of deed--and ) seeing individual features' contributions to the variation in target value (greater variation the greater the contribution), are suitable for this research.
 
 
 Section Seven: Databricks Environment and Distributed Computing Libraries
@@ -385,9 +385,46 @@ However each team member, with the approval of Professor Diazh maintained differ
 
 All models were conducted using pyspark.ml libary in Databricks serverless environment to ensure distributed computing of models.
 
+Note, in accordance with Professor Diazh's policies, Google Gemini was used to help with coding.
+
 Section Eigth: Evaluation of Models
 
+
 Graduate Student Matthew Horowitz' section:
+
+Before the models could be run, (in File: MachineLearning Horowitz.ipynb), some final preprocessing and checks were conducted to ensure robust models.
+
+    1. First, data types were inspected to make sure there were no issues with the datasets.
+    2. Next, based on the descriptive statistics, the following identifiers, but non contributing variables were dropped:
+    -_id
+    -taxkey
+    -address
+    -condoproject
+    -sale_price
+    -year_of_data
+    3. Style was cleaned up to remove one odd record
+    4. Dummy variables were created to ensure the OLS regression would run, for property type and style.
+    5. A correlation matrix was run to ensure that none of the predictor variables were correlated.
+<INSERT FIGURE>
+    Top Correlations (either positive or negative):
+    feature_1	      feature_2	              corr
+    condo_y_n	      proptype_residential	  -0.9975836367990917
+    rooms	          days_from_start	       0.7577214142005168
+    finishedsqft	  bdrms	                   0.688253186161462
+    stories	          finishedsqft	           0.6586503236006164
+    finishedsqft	   units	               0.6199707326046059
+
+    Using the general rule of not having feature set with correlations exceeding .8, either condo_y_n or proptype_residential had to be removed. After looking at skew of counts and Google searching which feature is really more important, condo_y_n was removed.
+    6. Column names were cleaned up in accordance with pyspark.ml
+    7. A train and test set were created
+    8. An OLS regression was run with full features, trimmed features, top 20 univariate, and ridge regression (with L2 regularization). The best was selected based on test set R2 score and Akaike Information Criterion (AIC), with coding help from Gemini (only previous experience doing this was with Scikit Learn and R both of which use built in packages).
+
+    The output can be found below:
+    model	                          n_features	train_aic	test_rmse	test_r2
+    Full Features (OLS)	              49	         131108.96	 60338.17	0.5675
+    Trimmed Features (OLS)	          47	         131134.24	 60114.71	0.5707
+    Top 20 Univariate (OLS)	          20	         131426.9	 61622.16	0.5489
+    All Features (Ridge regParam=10)  49	         131109.01	 60312.43	0.5679
 
 Section Nine: Conclusion
 
