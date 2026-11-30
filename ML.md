@@ -230,10 +230,30 @@ Graduate Student Matthew Horowitz:
 In addition to the value of data discussed by the group as a whole, the Milwaukee data sets also add deep richness to understanding homesales and foreclosures in Milwaukee, another midwestern city. Realtors and policy makers may want to know where homes are selling, and for how much. Realtors can use this either to sell homes and make money, or use this to help the city figure out which neighborhoods or homes may soon experience foreclosures. Policy makers may find homesales information helpful, not only to stave off foreclosures, but home sales and values also contribute to future tax base, knowledge that policy makers might find useful outside the boundaries of this research.
 
 
-Section Five: Data Cleaning and Preparation
+Section Five: Data Cleaning, Descriptive Statistics, and Preparation
 
 
 Graduate Student Matthew Horowitz' section:
+
+For the section of the research prepared by Matthew, the following data cleaning and descriptive statistics steps were taken inside the Databricks environment using a serverless environment.
+    1. Catalog cs483eviction, schema: raw volumes: milwaukee_foreclosure and milwaukee_non_foreclosure were created 
+    2. File: DataMergingMilwaukee.ipynb
+        A. Data files ForeclosureGeocoded(1).csv, ForeclosureGeocoded(2).csv, ForeclosureGeocoded(3).csv, ForeclosureGeocoded(4).csv, ForeclosureGeocoded(5).csv were read in from the raw schema and converted to an SQL tables
+        B. They were inspected and a count of rows was run in SQL
+        C. Next, ForeclosureGeocoded(1).csv, ForeclosureGeocoded(2).csv were merged using a inner join on aldermanic_2022 to create temp1 which was written out to a new schema called cleaned
+        D. Next, temp1 was merged with ForeclosureGeocoded(3).csv with an inner join on neighborhood to create temp2 and was written out to cleaned
+        E. Next, temp2 was merged with ForeclosureGeocoded(4).csv and merged using an inner join on tract_2010 to create temp3 and written out to cleaned
+        F. Finally, temp3 was merged with ForeclosureGeocoded(5).csv with an inner join on tract_2020 and was written out as merged_df to cleaned.
+    3. File: DataMergingNewMilwaukee.ipynb
+        A. Data files milwaukee_2010.csv and milwaukee_2020.csv were inspected for potential inner joins, but none were found. They will instead be merged on axis=0 (see later in section). They were then written out to the cleaned schema using the names milwaukee_2010 and milwaukee_2020.
+    4. File: DescriptiveStats.ipynb
+        A. Files merged_df, milwaukee_2010, and milwauke_2020 were read in from schema: cleaned
+        B. merged_df-
+            a. Since taxkey was the primary key, a count distinct was run to see if there were any duplicates. There were 7216. But a house could fall into foreclosure multiple times, so not all 7126 could be removed. Instead, the data was grouped by taxkey and date. If a taxkey fell in the same date, it could be assumed that there were multiple filings regarding same foreclosure, and thus these duplicates, 216 were removed.
+            b. Next, records with missing values were calculated, per column which ranged from 0-4980. Removing all 4980 records (7 percent) of overall data is not ideal, but was done given limited domain knowledge and lack of knowledge on what could ideally be imputed.
+            c. Next, data types were inspected. Foreclose_date, was converted to date time, x was converted to float64 and tract_2020 was converted to string to ensure data consistency.
+            d. Next, basic descriptive statistics were conducted. 
+
 
 Section Six: Methodology
 
