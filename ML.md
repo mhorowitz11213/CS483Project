@@ -17,7 +17,7 @@ In particular, this report is namely interested in answering the following Quest
 
 In addition to the above research question, graduate student Matthew Horowitz built onto the research by looking at the following two questions:
 
-1. What features best determine which home sales price? Given that those in financial hardship can always sell a home, if they can get a sufficient price and stave off a short sale, they can avoid a foreclosure and finanical ruin.
+1. What features best determine which home sales price? Given that those in financial hardship can always sell a home, if they can get a sufficient price and stave off a short sale, they can avoid a foreclosure and financial ruin.
 
 2. Can the features that best explain the variation in housing price also help to better understand what causes a foreclosure?
 
