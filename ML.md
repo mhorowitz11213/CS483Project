@@ -1,6 +1,6 @@
 Matthew Horowitz Rana Aslam Ramon Vazquez Nick Laird
 
-ML Report--Team One: Foreclosures in the Midwest
+ML Report--Team One: Midwest Evictions
 
 Section One: Research Topic and Questions
 
