@@ -63,7 +63,10 @@ JSON:
 <ADD JSON INFO HERE>
 
 Webscrape:
-Initial attempts at webscrapping were made for the Chicago Health Atlas and Princeton Eviction Lab. However, these datasets are now support by CSV files, and thus CSV files were downloaded and included in Tabular Data.
+Initial attempts at webscrapping were made for the Chicago Health Atlas and Princeton Eviction Lab. However, these datasets are now support by CSV files, and thus CSV files were downloaded and included in Tabular Data.'
+
+Geocoded Data:
+The Marquette University Milwaukee Foreclosure GitHub repository Dataset included Geocoded data that was plotted on an interactive map, see Section Five.
 
 
 Note: While all attempts were made to aquire data outside of tabular CSV format, the group began to realize that in the domain of foreclosures, evictions, and legal data, most datasets are tabular. This is most likely an aspect of the domain itself, and what researchers in the field demand. The group notes that when possible, JSON and Web Scrapped data were examined to add richness to datasources studied. 
