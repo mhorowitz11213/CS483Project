@@ -434,7 +434,17 @@ For the section of the research prepared by Matthew, the following data cleaning
 
 Section Six: Methodology
 
-<ADD YOUR INFO HERE FOR GROUP WORK>
+We start firstly by making a Chicago dataset where each row is a census tract per year. We then combined the Eviction Lab and Chicago Health Atlas panel (2000–2018), the LCBH eviction data and the geocoded 2012 Cook County foreclosures by tract. We also ran our modeling through Spark with pyspark.ml in Databricks.
+
+We then made the target the eviction filing rate per 100 renter households. Since our rate is skewed to the right, we also made it logarithmic as well. We also took out any tracts with less than 50 households, as it causes our data to be heavily inaccurate.
+
+We then selected features from the Health Atlas indicators. We took out the 2018 eviction measures to avoid target leakage and kept only indicators with at least 50% coverage. We also removed one feature from any pair correlated above 0.8, as two features that are correlated above 0.8 carry almost the same information about each other. 
+
+After this, we then split the data by time, using the earliest years for training, the next years for validation and the most recent years for testing. This allows our group to see if each model can predict the later years instead of just checking the earlier ones. As for our training data, we only used median and standardization fits.
+
+After we cleaned our data, we began training our two baselines for the training mean and each tract's own past average. We compared them together with OLS, Lasso and Ridge regression and scored the best model once on the test set using RMSE and R². We also combined the target into quintiles using points from the training data, and trained Decision Tree and Random Forest classifiers. 
+
+Finally, Matthew Horowitz extended the analysis to the Milwaukee dataset as well. He first made OLS regressions to predict home sale prices and chose between four models using R² and AIC. He then used home type and neighborhood to predict whether a foreclosure would end in a sheriff’s deed, and he balanced the training data with cases without sheriff’s deed outcomes. He lastly tested his model using recall and F1 as well.
 
 Graduate Student Matthew Horowitz' section:
 
