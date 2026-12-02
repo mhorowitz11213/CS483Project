@@ -302,6 +302,17 @@ Distribution Histograms & Box Plots confirmed heavy positive skewness and long u
 Chicago vs. Suburban Cook County Rate Intensity Charts showed several south and west suburban Cook County tracts experienced equal or higher eviction filing rates per 100 renter-occupied households.
 Feature Correlation Heatmap showed a pairwise correlation matrix across the mapped Chicago Health Atlas variables
 
+Ramon:
+We firstly started with the LCBH tract-level eviction file and the tract-level census file. We made every tract ID 11 digits so the files would join without breaking and removed duplicate names as well. We then matched years 2010–2012 to the 2006–201 0 ACS and 2013–2019 to the 2014–2018 ACS. After this, we filled the missing rental counts with a median between each count and filled the missing piece of data with the median in between. We then calculated the eviction rate as the filings per 100 rental units and saved everything. 
+
+As a result, our filings fell 25%, from 24,390 in 2010 to 18,220 in 2019. The citywide rate also fell from 4.08 to 2.88 filings per 100 rental units. The 15 community areas with the highest rates were all on the South and West Sides, and we used Spearman correlations to look at all of the columns alongside the filing rate. The rate rises with the share of Black residents (+0.72) and the poverty rate (+0.63), and falls with the share of White residents (−0.81) and median rent (−0.53). We also took out any sections such as court orders where they are only known after the filing happens, as it could have changed our final data. 
+
+As for the Cook County foreclosures, we firstly made the columns similar to one another and made all the dates into years. We also took out any impossible dates that were made by errors, such as some dates being before 1900. We also took our features we didn’t need, such as the latitude and longitude, out of the location and took out any records with a missing location. 
+
+We split the original location field into latitude and longitude so we could place each foreclosure in its neighborhood area. We also fixed any duplicate pieces of data as well. For descriptive statistics, we looked at filings by month, by document type and by the day of the week. We also used IQR to find outliers for the sale amount, saving everything as cook_foreclosures_2012.
+
+To combine our datasets together, we matched each foreclosure that had a location to its 2010 census tract and counted foreclosures per tract. We then joined these counts, the LCBH data, and the Eviction Lab and Health Atlas panel on tract ID and year into one table. Lastly, we checked for duplicates and proper formatting before saving. We put all of our raw files in the cs483eviction.raw volumes, and we also saved the cleaned tables back to the catalog.
+
 
 
 
@@ -434,6 +445,7 @@ For the section of the research prepared by Matthew, the following data cleaning
 
 Section Six: Methodology
 
+Ramon:
 We start firstly by making a Chicago dataset where each row is a census tract per year. We then combined the Eviction Lab and Chicago Health Atlas panel (2000–2018), the LCBH eviction data and the geocoded 2012 Cook County foreclosures by tract. We also ran our modeling through Spark with pyspark.ml in Databricks.
 
 We then made the target the eviction filing rate per 100 renter households. Since our rate is skewed to the right, we also made it logarithmic as well. We also took out any tracts with less than 50 households, as it causes our data to be heavily inaccurate.
