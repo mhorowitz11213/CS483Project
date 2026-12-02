@@ -31,7 +31,7 @@ To answer these questions, the following datasets were examined:
     This data set is provided by the Law Center for Better Housing, a free legal aid society helping to stop foreclosures and evictions, and has been ranked as extremely reputable by Charity Navigator.
 2. Chicago Health Atlas: https://chicagohealthatlas.org/indicators/EVC.
     The Chicago Health Atlas website hosted by the City of Chicago, UIC Public Health, OSA Sprague Memorial Institute, Metopio, Schreiber Philanthropy, and Michael Reese has a variety of data on maps and tables that show evictions throughout the city, these will need to be scraped from the website. These is a well regarded cite supported by official city and civic institutions.
-3. 
+3. Cook County Foreclosures (2012): https://datacatalog.cookcountyil.gov/Property-Taxation/Cook-County-Recorder-of-Deeds-Foreclosures-2012-Ja/9br9-dhca/about_data. This dataset contains 45,400 foreclosure related records from January 1 through November 29, 2012, including property identification numbers (PINs), document types, recorded dates, execution dates, consideration amounts, and property location information. Provided through the Cook County open data catalog, it offers an official source of foreclosure filing records that can be used to examine geographic and temporal patterns in foreclosure activity and explore relationships between property characteristics, housing instability, and financial hardship. 
 
 In addition, graduate student Matthew Horowitz explored the following two datasets:
 
