@@ -444,7 +444,7 @@ After this, we then split the data by time, using the earliest years for trainin
 
 After we cleaned our data, we began training our two baselines for the training mean and each tract's own past average. We compared them together with OLS, Lasso and Ridge regression and scored the best model once on the test set using RMSE and R². We also combined the target into quintiles using points from the training data, and trained Decision Tree and Random Forest classifiers. 
 
-Finally, Matthew Horowitz extended the analysis to the Milwaukee dataset as well. He first made OLS regressions to predict home sale prices and chose between four models using R² and AIC. He then used home type and neighborhood to predict whether a foreclosure would end in a sheriff’s deed, and he balanced the training data with cases without sheriff’s deed outcomes. He lastly tested his model using recall and F1 as well.
+Matthew also added his section to the analysis with the Milwaukee dataset as well. He first made OLS regressions to predict home sale prices and chose between four models using R² and AIC. He then used home type and neighborhood to predict whether a foreclosure would end in a sheriff’s deed, and he balanced the training data with cases without sheriff’s deed outcomes. He lastly tested his model using recall and F1 as well.
 
 Graduate Student Matthew Horowitz' section:
 
