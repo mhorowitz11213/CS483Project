@@ -25,4 +25,7 @@ The third DAG balances the Milwaukee foreclosure data before training the model.
 
 ![Logistic regression rebalancing DAG](images/dag/ml_logistic_rebalance_dag.png)
 
+![Logistic regression rebalancing DAG](images/dag/EDA_Regression.png)
+
+
 Together, these findings show that foreclosure risk is the highest within disadvantaged neighberhoods. 
