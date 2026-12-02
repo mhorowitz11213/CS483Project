@@ -1,6 +1,6 @@
 Matthew Horowitz Rana Aslam Ramon Vazquez Nick Laird
 
-ML Report--Team One: Foreclosures in the Midwest
+ML Report--Team One: Midwest Evictions
 
 Section One: Research Topic and Questions
 
@@ -12,12 +12,12 @@ In particular, this report is namely interested in answering the following Quest
 
 1. What causes a foreclosure? What are the key features or aspects of the housing market that best predict if a foreclosure will occur?
 
-2. <ADD ANOTHER RESEARCH QUESTION>
+2. What are the eviction rates in Chicago or midwest?
 
 
 In addition to the above research question, graduate student Matthew Horowitz built onto the research by looking at the following two questions:
 
-1. What features best determine which home sales price? Given that those in financial hardship can always sell a home, if they can get a sufficient price and stave off a short sale, they can avoid a foreclosure and finanical ruin.
+1. What features best determine which home sales price? Given that those in financial hardship can always sell a home, if they can get a sufficient price and stave off a short sale, they can avoid a foreclosure and financial ruin.
 
 2. Can the features that best explain the variation in housing price also help to better understand what causes a foreclosure?
 
@@ -45,7 +45,6 @@ Section Three: Dataset Types
 To fully capture the research question at hand, a variety of datasets were utilized and analyzed each with varying structures. These included:
     1. Tabular (Structured)
     2. JSON File (Semi-structured)
-    4. HTML/Web-Scrapped (Semi-structured to Unstructured)
 
 Tabular:
 The tabular data for this project comes from:
@@ -57,13 +56,18 @@ The tabular data for this project comes from:
 
     3. City of Milwaukee provided dataset. The two datasets used are for years 2010 and 2020 covering the two periods that best match the data from the Milwaukee foreclosure dataset. This dataset is comprised of 21 columns of different features of a home, plus geographic info and tax id (which will allow for a join on the GitHub provided data), with 1922 records for 2010 and 6355 records for 2020.
 
+    4. 
+
+
 JSON:
 <ADD JSON INFO HERE>
 
+Webscrape:
+Initial attempts at webscrapping were made for the Chicago Health Atlas and Princeton Eviction Lab. However, these datasets are now support by CSV files, and thus CSV files were downloaded and included in Tabular Data.'
 
-Web Scrapped:
+Geocoded Data:
+The Marquette University Milwaukee Foreclosure GitHub repository Dataset included Geocoded data that was plotted on an interactive map, see Section Five.
 
-<ADD DATA ACQUIRED THROUGH WEB SCRAPPING HERE. RANA I BELIEVE YOU SAID YOU ADDED WEBSCRAPPED DATA>
 
 Note: While all attempts were made to aquire data outside of tabular CSV format, the group began to realize that in the domain of foreclosures, evictions, and legal data, most datasets are tabular. This is most likely an aspect of the domain itself, and what researchers in the field demand. The group notes that when possible, JSON and Web Scrapped data were examined to add richness to datasources studied. 
 
@@ -72,9 +76,10 @@ Section Four: The 5 V's
 1. Volume:
 In order to best understand foreclosures, data sources need to be large enough and contain enough observations to gain a true fully developed understanding of foreclosures and their causes. As such the group employed the following dataset-sizes (descriptions of the columns and contents can be found in the volume section):
 
-    1.LCBH
-    2.
-    3. 
+    1. LCBH
+    2. Health Atlas
+    3. Princeton Eviction Lab
+    4. Cook County Foreclosures
 <INSERT YOUR DATASET SIZES HERE>
 
 Graduate Student Matthew Horowitz' Dataset:
@@ -96,7 +101,7 @@ The research uses datasets from several sources, whose data are collected and ar
     1. The LCBH runs one of the most comprehensive eviction datasets, with over 8,000 records and 36 columns. But the data is not updated in frequently, or on a recurring schedule. The legal center updates in infrequent time periods, especially since COVID. Prior to COVID, the LCBH updated the dataset approximately every quarter.
     While this is not ideal, the quality of LCBH data--given they are one of the largest legal groups dedicated to foreclosures and evictions--means that this is data that cannot be ignored. Also, since the data was updated quite frequently prior to COVID, the team will focus on pre-covid datasets.
     2. Chicago Health Atlas, contains eviction data and its relationship to health indicators. Much of its evication data comes in yearly from the Cook County Sheriff's Office with supplemental informaton coming in monthly--or when available--from the Eviction Lab at Princeton University. The data acquired from the Chicago Health Atlas is some of the most up to date.
-    3. <RANA, NICK, AND RAMON, ADD ANY ADDITIONAL INFO AND INFO ON THE FINAL DATA SOURCES HERE>
+    3. Cook County Evictions <RANA, NICK, AND RAMON, ADD ANY ADDITIONAL INFO AND INFO ON THE FINAL DATA SOURCES HERE>
 
     Graduate Student Matthew Horowitz
 
@@ -113,8 +118,8 @@ The datasets selected also include a mix of static and real time data. Groups li
 In terms of variety, the datasets selected come in both different formats and contain a wide range of data.
     1. LCBH
     2. Chicago Health Atlas and Princeton EvictionLab
-        The Chicago Health Atlast dataset covers 806 tracts and includes socioeconomic and housing disparities. These include Median               Household Income, Poverty Rate, Housing Cost Burden, Social Vulnerability Index, judgements, avg judgement rate, filings, and avg          filing rate. Merging that snapshot with Princeton Eviction Lab's 2000–2018 historical panel expands the dataset from a single year         into a 19-year sereies standardized to 2020 tract boundaries, adding year-by-year eviction filings, judgment counts, filing and            eviction rates, and matched historical Census including renter-occupied household counts, rent burden, median gross rent, property         values, and racial/ethnic demographics. 
-    3. <INSERT FINAL DATA INFO HERE>
+        The Chicago Health Atlast dataset covers 806 tracts and includes socioeconomic and housing disparities. These include Median  Household Income, Poverty Rate, Housing Cost Burden, Social Vulnerability Index, judgements, avg judgement rate, filings, and avg filing rate. Merging that snapshot with Princeton Eviction Lab's 2000–2018 historical panel expands the dataset from a single year into a 19-year sereies standardized to 2020 tract boundaries, adding year-by-year eviction filings, judgment counts, filing and eviction rates, and matched historical Census including renter-occupied household counts, rent burden, median gross rent, property values, and racial/ethnic demographics. 
+    3. Cook County Court <INSERT FINAL DATA INFO HERE>
 
 Graduate Student Matthew Horowitz:
 
@@ -232,7 +237,7 @@ In addition to the value of data discussed by the group as a whole, the Milwauke
 
 
 Section Five: Data Cleaning, Descriptive Statistics, and Preparation
-
+<INSERT STEPS>
 
 Graduate Student Matthew Horowitz' section:
 
@@ -389,7 +394,7 @@ All models were conducted using pyspark.ml libary in Databricks serverless envir
 Note, in accordance with Professor Diazh's policies, Google Gemini was used to help with coding.
 
 Section Eigth: Evaluation of Models
-
+<INSERT THIS HERE>
 
 Graduate Student Matthew Horowitz' section:
 
