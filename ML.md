@@ -56,7 +56,7 @@ The tabular data for this project comes from:
 
     3. City of Milwaukee provided dataset. The two datasets used are for years 2010 and 2020 covering the two periods that best match the data from the Milwaukee foreclosure dataset. This dataset is comprised of 21 columns of different features of a home, plus geographic info and tax id (which will allow for a join on the GitHub provided data), with 1922 records for 2010 and 6355 records for 2020.
 
-    4. 
+    4. The Chicago Health Atlas and Princeton Eviction Lab data are both CSV's. They where combined to include date ranging from 2018-2022 that include census tracts and socioeconomic factors, as-well as eviction fillings and judgements.
 
 
 JSON:
@@ -119,6 +119,54 @@ In terms of variety, the datasets selected come in both different formats and co
     1. LCBH
     2. Chicago Health Atlas and Princeton EvictionLab
         The Chicago Health Atlast dataset covers 806 tracts and includes socioeconomic and housing disparities. These include Median  Household Income, Poverty Rate, Housing Cost Burden, Social Vulnerability Index, judgements, avg judgement rate, filings, and avg filing rate. Merging that snapshot with Princeton Eviction Lab's 2000–2018 historical panel expands the dataset from a single year into a 19-year sereies standardized to 2020 tract boundaries, adding year-by-year eviction filings, judgment counts, filing and eviction rates, and matched historical Census including renter-occupied household counts, rent burden, median gross rent, property values, and racial/ethnic demographics. 
+
+    Combined Dataset:
+
+   cook_county_evictions_combined_2000_2018.csv 
+
+
+    -geoid: 11-digit zero-padded 2020 Census Tract FIPS code 
+    -year: observation year (2000–2018)
+    -name: census tract name/number
+    -parent-location: county and state name (Cook County, Illinois)
+    -population: total tract population for the given year
+    -poverty-rate: percentage of population living below the poverty line (%)
+    -renter-occupied-households: total count of renter-occupied housing units
+    -pct-renter-occupied: percentage of occupied housing units that are renter-occupied (%)
+    -median-gross-rent: median monthly gross rent ($)
+    -median-household-income: median household income for the given year ($)
+    -median-property-value: median residential property value ($)
+    -rent-burden: median percentage of household income spent on rent (%)
+    -pct-white: percentage of White residents (%)
+    -pct-af-am: percentage of Black or African American residents (%)
+    -pct-hispanic: percentage of Hispanic or Latino residents (%)
+    -pct-am-ind: percentage of American Indian and Alaska Native residents (%)
+    -pct-asian: percentage of Asian residents (%)
+    -pct-nh-pi: percentage of Native Hawaiian and Pacific Islander residents (%)
+    -pct-multiple: percentage of residents identifying with two or more races (%)
+    -pct-other: percentage of residents identifying with another race (%)
+    -eviction-filings: total count of eviction court filings in the tract-year
+    -evictions: total count of court-ordered eviction judgments in the tract-year
+    -eviction-rate: eviction judgments per 100 renter-occupied households (%)
+    -eviction-filing-rate: eviction filings per 100 renter-occupied households (%)
+    -low-flag: binary indicator flagging tracts with low/underestimated court coverage
+    -imputed: binary indicator flagging whether eviction counts were imputed
+    -subbed: binary indicator flagging substituted state/county estimates
+    -cha_tract_name: census tract label from Chicago Health Atlas (e.g., Tract 101)
+    -cha_EVC_2018: total count of evictions in 2018
+    -cha_EVF_2018: eviction filing rate per 100 renter-occupied households in 2018 (%)
+    -cha_UMP_2020-2024: unemployment rate, 2020–2024 (%)
+    -cha_INC_2020-2024: median household income, 2020–2024 ($)
+    -cha_POV_2020-2024: poverty rate, 2020–2024 (% of residents)
+    -cha_POP_2020-2024: total resident population, 2020–2024
+    -cha_HBU_2020-2024: housing cost burden, 2020–2024 (% of occupied housing units)
+    -cha_HUO_2020-2024: owner-occupied housing units, 2020–2024 (% of occupied housing units)
+    -cha_VAC_2020-2024: vacant housing units, 2020–2024 (% of housing units)
+    -cha_HDX_2020-2024: Hardship Index composite score, 2020–2024 (0–100)
+    -cha_SVI_2022: Social Vulnerability Index percentile, 2022 (0–100)
+    -cha_FOR_2020-2024: foreign-born residents, 2020–2024 (% of residents)
+    -cha_MCD_2020-2024: Medicaid coverage, 2020–2024 (% of residents)
+   
     3. Cook County Court <INSERT FINAL DATA INFO HERE>
 
 Graduate Student Matthew Horowitz:
@@ -238,6 +286,24 @@ In addition to the value of data discussed by the group as a whole, the Milwauke
 
 Section Five: Data Cleaning, Descriptive Statistics, and Preparation
 <INSERT STEPS>
+
+Rana:
+1. Inside the cs483eviction catalog, the raw schema and health_atlas volume were configured to store raw CSV extraction, with final merged  tables written out to the default schema
+2. Chicago Health Atlas dataset was initially explored at the Community Area level (77 rows), but was expanded to the Census Tract level (806 tracts, 16 columns) to provide more data for the model. Row 0 which contained text indicator descriptions was removed, and all 13 eviction and socioeconomic columns were cast from strings to numeric types.
+Columns were prefixed with cha_ to prevent naming collisions during joins and mapped to full descriptive labels for clarity. Two DuPage County O'Hare Airport tracts with zero population were excluded when aligning to Cook County.
+Princeton Eviction Lab: 
+Because Chicago Health Atlas only contained 2018 eviction data, Princeton Eviction Lab’s nationwide 2000–2018 census tract dataset was ingested in chunks and filtered prefix 17031 to isolate Cook County ~1,318 tracts; ~25,000 tract-year rows and Chicago ~804 tracts; ~15,200 tract-year rows.
+3. Descriptive statistics showed socioeconomic and housing disparity across Chicago census tracts. 2018 eviction counts ranged from 0 to 94 with a median of 4, eviction filing rates ranged from 0.09% to 16.67% with a median 2.09%, median household income ranged from $13,948 to $256,674 with median $75,671, poverty rates ranged from 0% to 74.51% with median 14.95%, and housing cost burden ranged from 10.40% to 76.03% with median 37.41%.
+4. Several charts where also generated
+Annual Time-Series Line Charts showed
+Plotting yearly eviction filings and judgment counts across Cook County revealed two patters.
+A sharp, sudden upward jump in eviction judgment counts starting in 2006 and Eviction filings and judgment rates climbed to their highest levels between 2008 and 2010 during the housing and financial crisis before gradually trending downward through 2015–2018.
+Distribution Histograms & Box Plots confirmed heavy positive skewness and long upper tails across census tracts
+Chicago vs. Suburban Cook County Rate Intensity Charts showed several south and west suburban Cook County tracts experienced equal or higher eviction filing rates per 100 renter-occupied households.
+Feature Correlation Heatmap showed a pairwise correlation matrix across the mapped Chicago Health Atlas variables
+
+
+
 
 Graduate Student Matthew Horowitz' section:
 
