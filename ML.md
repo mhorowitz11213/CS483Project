@@ -60,7 +60,7 @@ The tabular data for this project comes from:
 
 
 JSON:
-<ADD JSON INFO HERE>
+The Cook County Foreclosures (2012) dataset was downloaded in JSON format from the Cook County Open Data Portal and contains 45,400 foreclosure related records covering January 1 through November 29, 2012. The JSON data was loaded and processed using PySpark in Databricks, where fields were cleaned, standardized, and transformed for exploratory data analysis.
 
 Webscrape:
 Initial attempts at webscrapping were made for the Chicago Health Atlas and Princeton Eviction Lab. However, these datasets are now support by CSV files, and thus CSV files were downloaded and included in Tabular Data.'
