@@ -78,7 +78,6 @@ Section Four: The 5 V's
 1. Volume:
 In order to best understand foreclosures, data sources need to be large enough and contain enough observations to gain a true fully developed understanding of foreclosures and their causes. As such the group employed the following dataset-sizes (descriptions of the columns and contents can be found in the volume section):
 
-    1. LCBH
     2. Health Atlas and Princeton Eviction Lab combined -- 25,042 obersvations, size: 5.5mb
     4. Cook County Foreclosures
 <INSERT YOUR DATASET SIZES HERE>
