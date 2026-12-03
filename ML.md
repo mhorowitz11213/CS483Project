@@ -79,7 +79,7 @@ Section Four: The 5 V's
 In order to best understand foreclosures, data sources need to be large enough and contain enough observations to gain a true fully developed understanding of foreclosures and their causes. As such the group employed the following dataset-sizes (descriptions of the columns and contents can be found in the volume section):
 
     2. Health Atlas and Princeton Eviction Lab combined -- 25,042 obersvations, size: 5.5mb
-    4. Cook County Foreclosures
+    4. Cook County Foreclosures 2012 -- 45,400 observations, size: 13.8mb
 <INSERT YOUR DATASET SIZES HERE>
 
 Ramon Vazquez Dataset:
@@ -96,6 +96,13 @@ eviction_data_tract.csv (Tract-level eviction file from the Law Center for Bette
 census_data_tract.csv (paired with LCBH as well)
 1609 rows
 141kb
+
+Nicholas Laird Dataset:
+For this research, I used the Cook County Foreclosures 2012 dataset.
+
+cook_county_foreclosures_2012.json
+45,400 rows
+13.8 MB
 
 
 Graduate Student Matthew Horowitz' Dataset:
