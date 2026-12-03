@@ -83,6 +83,22 @@ In order to best understand foreclosures, data sources need to be large enough a
     4. Cook County Foreclosures
 <INSERT YOUR DATASET SIZES HERE>
 
+Ramon Vazquez Dataset:
+For this research Ramon used the following three datasets: Princeton Eviction Lab, Chicago Health Atlas, and Law Center for Better Housing.
+
+cook_county_evictions_combined_2000_2018.csv (Merged panel combining Princeton Eviction Lab (2000–2018) and Chicago Health Atlas)
+19786 rows
+4.249MB, 4,249kb
+
+eviction_data_tract.csv (Tract-level eviction file from the Law Center for Better Housing (LCBH))
+8041 rows
+294kb
+
+census_data_tract.csv (paired with LCBH as well)
+1609 rows
+141kb
+
+
 Graduate Student Matthew Horowitz' Dataset:
 For this research Matthew Horowitz used the following two datasets:
     1. Milwaukee Foreclosure GitHub Repository Files--
