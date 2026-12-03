@@ -167,7 +167,8 @@ In terms of variety, the datasets selected come in both different formats and co
     -cha_FOR_2020-2024: foreign-born residents, 2020–2024 (% of residents)
     -cha_MCD_2020-2024: Medicaid coverage, 2020–2024 (% of residents)
    
-    3. Cook County Court <INSERT FINAL DATA INFO HERE>
+    3. Cook County Court 
+<INSERT FINAL DATA INFO HERE>
 
 Graduate Student Matthew Horowitz:
 
@@ -610,7 +611,6 @@ Concluding thoughts:
 The models were able to predict the majority of the variation in the datasets, and both showed that there is an interplay between home sales sheriffs deeds with  home types and neighborhoods playing an outsized role in predicting each.
 
 Neither model was perfect, and that was to be expected. As noted in the 5Vs section, while the data had volume, velocity, value, veracity, and variety, the best quality data is unfortunatly the data that one must send away for due to legal constraints. But given the data avaiable, this section of the report recommends policy makers look at neighborhoods and hometypes to see where foreclosures are likely to happen, so that they can be minimized.
-
 
 
 Section Nine: Conclusion
