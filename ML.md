@@ -295,6 +295,10 @@ Our data comes from reliable academic, government, and legal institutions. These
 
 That is not to say that the data is perfect. Null values, extreme outliers, and errors including coding errors exist. In the next section, the group will discuss how these errors were handled, to the best of our ability, noting the limited domain knowledge members of the team possess.
 
+Nicholas Laird:
+
+The Cook County Foreclosure dataset provides official records of foreclosure-related legal filings, offering a reliable source for examining foreclosure activity.
+
 Graduate Student Matthew Horowitz:
 
 The two datasets from Milwaukee Foreclosure GitHub repository and City of Milwaukee Homesales were specifically selected because they come from reputable sources. The first comes from academic research put forth by Marquette University a leading academic institution, while the second comes from official filings then put out by the City of Milwaukee, an official government source. These two sources were selected due to their trustworthiness and expertise in the field.
