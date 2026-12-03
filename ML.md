@@ -512,7 +512,17 @@ All models were conducted using pyspark.ml libary in Databricks serverless envir
 
 Note, in accordance with Professor Diazh's policies, Google Gemini was used to help with coding.
 
-Section Eigth: Evaluation of Models
+Section Eight: Evaluation of Models
+Team Model: Chicago Eviction Filing Rates (Ramon, Rana, Nick)
+
+First, we loaded the tract-year panel into Spark and kept Chicago tracts with at least 50 renter households. This left us with 11,756 tract-years across 789 tracts from 2001 to 2015. The target was log(1 + eviction filing rate). Next, we kept the 11 Chicago Health Atlas indicators with at least 50% coverage. We took out the 2018 eviction measures to avoid leakage, and left the three feature pairs that were correlated above 0.8 because all four of those features were almost fully covered, so none were dropped.
+
+We then organized the data by year so the models were always tested on different years. We then filled in missing values with the median, combined the features in one group and put them all on the same scale. We made sure also to use only the training data to set up these steps, then moved them to the testing data as well.
+
+For regression, we checked every model with RMSE and R^2. First, we built the training mean and the tract’s average per year. Next, we trained OLS, then adjusted the Lasso and Ridge models to keep the regularization value with the lowest value. OLS was the best regression model, with an RMSE of 0.4422 and an R^2 of 0.5607. Lasso (0.5598) and Ridge (0.5480) scored about the same as well. We then checked the OLS test residuals, and we found that they were near 0 with a mean of −0.026 and a standard deviation of 0.442, so the errors were not systematically biased. Finally, we compared the standardized coefficients and saw that the filing rates rose with social vulnerability, Medicaid coverage, vacancy and housing cost burden, but they went down with income and the share of foreign residents.
+
+For classification, we split the log rate into quintiles by using the split sections from our training data section. Next, we tuned a Decision Tree and a Random Forest at depths of 3, 5 and 8. We scored them with weighted F1, accuracy, precision and recall. The Random Forest had the best validation, so we refit it on 2001–2014 and scored it once on 2015. Lastly, we built a confusion matrix and per-quintile counts. The model was most accurate on the lowest and highest quintiles in our case.
+
 <INSERT THIS HERE>
 
 Graduate Student Matthew Horowitz' section:
