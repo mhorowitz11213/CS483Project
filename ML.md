@@ -346,6 +346,11 @@ Nicholas Laird:
 3. Descriptive Statistics and Data Quality Analysis: Exploratory data analysis was conducted to examine foreclosure filing patterns, document types, geographic coverage, and data quality. Of the 45,400 records, 37,513 (82.63%) contained usable geographic coordinates. Document type analysis showed that 44,093 records (97.12%) were standard Lis Pendens Foreclosure filings, while 1,219 (2.69%) were amended filings and 88 (0.19%) were corrected filings. Monthly analysis identified July 2012 as the busiest month, with 5,091 recorded filings. Friday had the highest number of filings by weekday, with 9,775 records. Additional checks identified 6,548 repeated document number occurrences and 1,787 repeated PIN occurrences beyond their first appearances. These were not automatically treated as duplicates because properties may have multiple legitimate foreclosure-related filings. Outlier analysis identified eight potential outliers in consideration amounts; however, these values were retained for further investigation rather than automatically removed.
 4. Data Visualization and Findings: Four visualizations were generated using Python and Matplotlib to communicate the results of the exploratory analysis. Monthly filing visualizations illustrated changes in foreclosure-related activity throughout the available 2012 period, with July recording the highest number of filings. A geographic distribution visualization displayed the spatial coverage of the 37,513 records with usable coordinates. Missing-value analysis highlighted limitations in the dataset, particularly the fact that approximately 99.72% of consideration amounts were unavailable. Finally, a consideration amount distribution chart examined the 125 records with numeric values, demonstrating the limited availability of financial transaction information. These visualizations helped identify patterns and limitations that should be considered in subsequent modeling and analysis.
 
+![Image1](/images/Nick_Images/consideration_amount_distribution.png)
+![Image2](/images/Nick_Images/foreclosure_geographic_distribution.png)
+![Image3](/images/Nick_Images/missing_values.png)
+![Image4](/images/Nick_Images/monthly_foreclosure_filings.png)
+
 
 Graduate Student Matthew Horowitz' section:
 
