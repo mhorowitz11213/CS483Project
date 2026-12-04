@@ -537,9 +537,57 @@ First, we loaded the tract-year panel into Spark and kept Chicago tracts with at
 We then organized the data by year so the models were always tested on different years. We then filled in missing values with the median, combined the features in one group and put them all on the same scale. We made sure also to use only the training data to set up these steps, then moved them to the testing data as well.
 
 For regression, we checked every model with RMSE and R^2. First, we built the training mean and the tract’s average per year. Next, we trained OLS, then adjusted the Lasso and Ridge models to keep the regularization value with the lowest value. OLS was the best regression model, with an RMSE of 0.4422 and an R^2 of 0.5607. Lasso (0.5598) and Ridge (0.5480) scored about the same as well. We then checked the OLS test residuals, and we found that they were near 0 with a mean of −0.026 and a standard deviation of 0.442, so the errors were not systematically biased. Finally, we compared the standardized coefficients and saw that the filing rates rose with social vulnerability, Medicaid coverage, vacancy and housing cost burden, but they went down with income and the share of foreign residents.
+Below are the model outputs and the features outputs from the Regressions:
+
+model	                          tuned_param	  val_rmse	        val_r2	 test_rmse	test_r2
+Baseline (tract past avg)		                  0.3603	        0.6994	 0.3529	    0.7202
+OLS	                              regParam=0.0	  0.4375	        0.5568	 0.4422	    0.5607
+L1 Lasso	                      regParam=0.001  0.4377	        0.5565	 0.4427	    0.5598
+L2 Ridge	                      regParam=0.1	  0.4425	        0.5467	 0.4486	    0.548
+Baseline (train mean)		                      0.6576	       -0.0014	 0.6684	   -0.003
+
+feature	            ols_coef lasso_coef	ridge_coef
+cha_ump_2020_2024	0.0291	 0.0291	    0.0421
+cha_inc_2020_2024	-0.0542	-0.0537	    -0.0594
+cha_pov_2020_2024	0.0102	0.0089	    0.025
+cha_pop_2020_2024	0.0647	0.0631	    0.0502
+cha_hbu_2020_2024	0.0645	0.0636	    0.0579
+cha_huo_2020_2024	0.0284	0.0261	    0.0197
+cha_vac_2020_2024	0.0734	0.0726	    0.0697
+cha_hdx_2020_2024	0.0407	0.042	    0.0543
+cha_svi_2022	    0.1369	0.1359	    0.0924
+cha_for_2020_2024	-0.1796	-0.1784	   -0.1425
+cha_mcd_2020_2024	0.0889	0.0892	   0.0818
+year	           -0.0057	-0.0047	   -0.005
+
+
+
+
 
 For classification, we split the log rate into quintiles by using the split sections from our training data section. Next, we tuned a Decision Tree and a Random Forest at depths of 3, 5 and 8. We scored them with weighted F1, accuracy, precision and recall. The Random Forest had the best validation, so we refit it on 2001–2014 and scored it once on 2015. Lastly, we built a confusion matrix and per-quintile counts. The model was most accurate on the lowest and highest quintiles in our case.
 
+Below are the features outputs from the best performing Random Forest:
+
+Top feature importances for Random Forest:
+feature	            importance
+cha_for_2020_2024	0.156
+cha_inc_2020_2024	0.1328
+cha_mcd_2020_2024	0.1318
+cha_ump_2020_2024	0.1181
+cha_svi_2022	    0.0805
+cha_hdx_2020_2024	0.0763
+year	            0.0614
+cha_vac_2020_2024	0.0547
+cha_pop_2020_2024	0.0546
+cha_pov_2020_2024	0.0495
+cha_huo_2020_2024	0.0452
+cha_hbu_2020_2024	0.0391
+
+![MODEL1](/images/ML1.png)
+![MODEL2](/images/ML2.png)
+![MODEL3](/images/ML3.png)
+![MODEL4](/images/ML4.png)
+![MODEL5](/images/ML5.png)
 
 
 
