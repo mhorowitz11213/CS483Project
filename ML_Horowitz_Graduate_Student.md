@@ -1,0 +1,513 @@
+Matthew Horowitz 
+ML Report--Team One: Midwest Evictions
+
+This is a duplicate of the main ML.md which includes only the sections prepared by Graduate Student Matthew Horowitz. For the full markdown see ML.md.
+
+
+
+
+Graduate student Matthew Horowitz built onto the research by looking at the following two questions:
+
+1. What features best determine which home sales price? Given that those in financial hardship can always sell a home, if they can get a sufficient price and stave off a short sale, they can avoid a foreclosure and financial ruin.
+
+2. Can the features that best explain the variation in housing price also help to better understand what causes a foreclosure?
+
+The goal in answering these questions is to a) understand the anticendents that lead to a foreclosure and b) potentially proffer solutions to mitigate foreclosures.
+
+Section Two: Datasets
+
+To answer these questions, the following datasets were examined:
+
+
+Matthew Horowitz explored the following two datasets:
+
+1. The Milwaukee Foreclosure GitHub repository: https://github.com/jdjohn215/milwaukee-foreclosures. To download just click on each file. 
+    This repository is maintained by John D Johnson, a research fellow at Marquette University Law School's Lubar Center, who specializes in housing research[^3]. Sources for where he acquired specific data including the images, tabular data, and JSON files are documented in his README.
+2. City of Milwaukee Real Estate Sales Dataset: https://data.milwaukee.gov/dataset/property-sales-data/resource/9047305c-fb7d-43b4-8f5b-9475a5a74ac5?inner_span=True 
+    This dataset is mainatined by the City of Milwaukee and shows all homes sold in a given period, their features, and sales price. Years 2010 and 2020 were selected from the available years as the Milwaukee Foreclosure GitHub repository contained census data from 2010 and 2020 years, and thus it was decided to restrict the data to these years to ensure continuity.
+
+Section Three: Dataset Types
+
+To fully capture the research question at hand, a variety of datasets were utilized and analyzed each with varying structures. These included:
+    1. Tabular (Structured)
+    2. JSON File (Semi-structured)
+
+Tabular:
+The tabular data for this project comes from:
+    1. The Law Center for Better Housing. This dataset consists of the following:
+    -Eviction data: 4 CSVs, with each row per year for each corresponding year, tract, community area and ward, with the largest files containing over 8000 obs.
+    -Census data: 7 CSVs, with census data at each geographic unity--city, community area, ward, tract--for Chicago.
+
+    2. The Milwaukee Foreclosure GitHub repository. This repository contains five CSV files on Milwaukee foreclosures at each census level plus a geocoded foreclosure list with over 36,000 observations.
+
+    3. City of Milwaukee provided dataset. The two datasets used are for years 2010 and 2020 covering the two periods that best match the data from the Milwaukee foreclosure dataset. This dataset is comprised of 21 columns of different features of a home, plus geographic info and tax id (which will allow for a join on the GitHub provided data), with 1922 records for 2010 and 6355 records for 2020.
+
+    4. The Chicago Health Atlas and Princeton Eviction Lab data are both CSV's. They where combined to include date ranging from 2018-2022 that include census tracts and socioeconomic factors, as-well as eviction fillings and judgements.
+
+
+JSON:
+The Cook County Foreclosures (2012) dataset was downloaded in JSON format from the Cook County Open Data Portal and contains 45,400 foreclosure related records covering January 1 through November 29, 2012. The JSON data was loaded and processed using PySpark in Databricks, where fields were cleaned, standardized, and transformed for exploratory data analysis.
+
+Webscrape:
+Initial attempts at webscrapping were made for the Chicago Health Atlas and Princeton Eviction Lab. However, these datasets are now support by CSV files, and thus CSV files were downloaded and included in Tabular Data.'
+
+Geocoded Data:
+The Marquette University Milwaukee Foreclosure GitHub repository Dataset included Geocoded data that was plotted on an interactive map, see Section Five.
+
+
+Note: While all attempts were made to aquire data outside of tabular CSV format, the group began to realize that in the domain of foreclosures, evictions, and legal data, most datasets are tabular. This is most likely an aspect of the domain itself, and what researchers in the field demand. The group notes that when possible, JSON and Web Scrapped data were examined to add richness to datasources studied. 
+
+Section Four: The 5 V's
+
+1. Volume:
+
+
+
+Graduate Student Matthew Horowitz' Dataset:
+For this research Matthew Horowitz used the following two datasets:
+    1. Milwaukee Foreclosure GitHub Repository Files--
+    ForeclosuresGeocoded(1).csv--36901 observations, size: 8255KB
+    ForeclosuresGeocoded(2).csv--450 observations, size: 16 KB
+    ForeclosuresGeocoded(3).csv--5634 observations, size: 209 KB
+    ForeclosuresGeocoded(4).csv--5223 observations, size: 213 KB
+    ForeclosuresGeocoded(5).csv--5223 observations, size: 212 KB
+    2. City of Milwaukee Homesales Files-- (these require renaming)
+    milwaukee_2010.csv--1922 observations, size: 221 KB
+    milwaukee_2020.csv--6355 observations, size: 872 KB
+For this section the  Milwaukee Foreclosure datasets and the city of Milwaukee homesales datasets are intended to be combined, creating two datasets of 36901 and 8277 observations respectively (see Section 5).
+
+
+2. Velocity:
+
+
+    Graduate Student Matthew Horowitz
+
+    1. Milwaukee Foreclosure GitHub repository. The dataset acquired from this respository was last updated in 2024. While the data isn't the newest, it was last updated almost two years ago, it does represent one of the most comprehensive datasets on foreclosures in a midwestern city, with strong documentation. During his research process, researcher John D Johnson frequently updated datasets--as evidenced by his GitHub repository--, and thus any concerns about the "newness" of data had to be weighed against the strength of this dataset. Given that the data is just under two years of age, and given the strength of the dataset and the data it captured, it was decided that it was best to included it.
+
+    2. City of Milwaukee Home Sales Dataset. This dataset is updated frequently, with a final year end codification--the last fully completed dataset is for 2025--. For this research, Matthew selected data from years 2010 and 2020. While they are not the newest, the Milwaukee Foreclosures GitHub repository dataset included specific data from census years 2010 and 2020. Because the newest finalized dataset, 2025, was conducted after the 2020 census, careful consideration of what years to include were undertaken by both the group and by Matthew himself. In order to ensure consistency with the Milwaukee Foreclosure GitHub project, years 2010 and 2020 were selected both to match the census data and also to potentially see the effects of the 2008 recession itself. While this does mean that the data provided by the Milwaukee Home Sales Data is slightly out of date, that was an unfortuate but necessary tradeoff to ensure that the best data integration and cross-examination could be made.   
+
+Overall Comments on Velocity:
+
+The data is updated at different frequencies. This means some information may be more recent than others. This can make it difficult to compare datasets for the same year or identify immediate changes. To address these limitations, the group considered the publication dates and time periods of the datasets when analyzing them. Data was selected that was both the most recent, but also that could be aligned with as much of the other data, by year, as possible. We will identify gaps between lastest data. Finally, our data includes recent data and some historical data, which added richness to the research.
+The datasets selected also include a mix of static and real time data. Groups like LCBH, the City of Chicago, Cook County, and the Health Atlas update regularly. Much of the research provided herein can be replicated with newer data added. Ideally, this research would include up to date live data. Unfortunately, after scouring high quality datasets related to both foreclosures and evictions, it became obvious that the best quality data comes from static datasets, that if updated, are done on a delay.
+
+3. Variety
+In terms of variety, the datasets selected come in both different formats and contain a wide range of data.
+
+
+Graduate Student Matthew Horowitz:
+
+    1. Milwaukee Foreclosure GitHub Dataset:
+    This dataset was of CSV structure. It contains the following columns:
+        File1: ForeclosuresGeocoded (1).csv
+            -taxkey: unique key
+            -home_type: single family, condo, etc
+            -legal_doc: id for legal document
+            -foreclose_date: date of foreclosure
+            -forclose_year: year of foreclosure
+            -deed_type: sheriffs deed, city, etc.
+            -grantee_name: name of bank or institution indebted
+            -x: crs geocoordinates
+            -y: crs geocoordinates
+            -address: address
+            -year: year
+            -neighborhood: neighborhood of Milwaukee
+            -tract_2010: census tract for 2010
+            -tract_2020: census tract for 2020
+            -aldermanic_2022: aldermanic district in 2022
+        File2: ForeclosuresGeocoded (2).csv
+            -start_year: year of record
+            -aldermanic_2022: aldermanic district 2022
+            -foreclosures: foreclosures per aldermanic district
+            -foreclosures_per_1k: foreclosures per aldermanic district per 1k population
+        File3: ForeclosuresGeocoded (3).csv
+            -start_year: year of record
+            -neighborhood: neighborhood of Milwaukee
+            -privately_owned_parcels: number of privately owned parcels in neighborhood
+            -foreclosures: number of foreclosures per neighborhood
+            -foreclosures_per_1k: number of foreclosures per neighborhood per 1k
+        File4: ForeclosuresGeocoded (4).csv
+            -start_year: year of record
+            -tract_2010: 2010 census tract code
+            -privately_owned_parcels: number of privately owned parcels in census tract
+            -foreclosures: number of foreclosures in census tract
+            -foreclosures_per_1k: number of foreclosures in census tract per 1K
+        File5: ForeclosuresGeocoded (5).csv
+            -start_year: year of record
+            -tract_2020: 2020 census tract code
+            -privately_owned_parcels: number of privately owned parcels in census tract
+            -foreclosures: number of foreclosures in census tract
+            -foreclosures_per_1k: number of foreclosures in census tract per 1K
+
+    2. City of Milwaukee Home Sales Dataset:
+    This datset was of CSV structure. It contains the following columns:
+        (note from the Milwaukee repository, the csv's are for year 2010 and 2020, you may be required to rename. For this report they were renamed milwaukee_2010.csv and milwaukee_2020.csv)
+        File1: milwaukee_2010.csv
+            -_id: identification number (1-1922)
+            -prop_type: type of property (ie residential)
+            -taxkey: taxpayer id number unique key
+            -address: address of property
+            -condoproject: name of condo development if named
+            -district: district of Milwaukee
+            -nbhd: neighborhood code
+            -style: style of home (ie Cape Cod)
+            -extwall: material of external wall
+            -stories: number of stories of unit
+            -year_built: year built
+            -nr_of_rms: number of rooms
+            -fin_sqft: finished square feet
+            -units: number of units in dwelling
+            -bdrms: number of bedrooms
+            -fbath: number of full baths
+            -hbath: number of half baths
+            -lotsize: size of lot
+            -sale_date: date of sale
+            -sale_price: price home sold for
+        File2: milwaukee_2020.csv
+            -_id: identification number (1-6355)
+            -propertyid: property id code
+            -proptype: type of property (ie residential)
+            -taxkey: taxpayer id number unique key
+            -address: address of property
+            -condoproject: name of condo development if named
+            -district: district of Milwaukee
+            -nbhd: neighborhood code
+            -style: style of home (ie Cape Cod)
+            -extwall: material of external wall
+            -stories: number of stories of unit
+            -year_built: year built
+            -rooms: number of rooms
+            -finishedsqft: finished square feet
+            -units: number of units in dwelling
+            -bdrms: number of bedrooms
+            -fbath: number of full baths
+            -hbath: number of half baths
+            -lotsize: size of lot
+            -saled_date: date of sale
+            -sale_price: price home sold for
+    The data used in this research contains a varied number of columns that capture all import aspects about a home in foreclosure, and homes sold. These datasets were selected for this very reason. Key to all good datasets is the variety of data attributes and data structures. Both data sets contained all of the important features necessary for determining factors that have an effect on sale price, with the intertion of connecting these features towards determining the likelihood of a foreclosure.
+
+    
+Data Structure Variety:
+
+The data variety used in this report allowed for research of the greatest breadth. Combining structured, semi-structured, and unstructured information, as was done, allowed for the development of a better understanding of eviction patterns. For this reason the above mentioned data sources were selected.
+
+4. Veracity:
+Our data comes from reliable academic, government, and legal institutions. These datasets were created by official authories who have been given the mandate to create and retain official documents, and thus these datasets can be seen to be of the highest caliber. Short of collecting data in the fields by ourselves, data collected by official governmental organizations and legal groups who rely on data they create for legal filings is of the highest quality. For this reason, these data sets were selected by the group for research. 
+
+
+
+Graduate Student Matthew Horowitz:
+
+The two datasets from Milwaukee Foreclosure GitHub repository and City of Milwaukee Homesales were specifically selected because they come from reputable sources. The first comes from academic research put forth by Marquette University a leading academic institution, while the second comes from official filings then put out by the City of Milwaukee, an official government source. These two sources were selected due to their trustworthiness and expertise in the field.
+
+5. Value
+The data is valuable because it shows where evictions happen, which demographics they affect, and what might help prevent them. It includes a rich set of features, as discussed earlier that the group feels truely capture the most important determinants of what causes a foreclosure.
+
+
+
+Graduate Student Matthew Horowitz:
+In addition to the value of data discussed by the group as a whole, the Milwaukee data sets also add deep richness to understanding homesales and foreclosures in Milwaukee, another midwestern city. Realtors and policy makers may want to know where homes are selling, and for how much. Realtors can use this either to sell homes and make money, or use this to help the city figure out which neighborhoods or homes may soon experience foreclosures. Policy makers may find homesales information helpful, not only to stave off foreclosures, but home sales and values also contribute to future tax base, knowledge that policy makers might find useful outside the boundaries of this research.
+
+
+Section Five: Data Cleaning, Descriptive Statistics, and Preparation
+
+
+Graduate Student Matthew Horowitz' section:
+
+For the section of the research prepared by Matthew, the following data cleaning and descriptive statistics steps were taken inside the Databricks environment using a serverless environment.
+    1. Catalog cs483eviction, schema: raw volumes: milwaukee_foreclosure and milwaukee_non_foreclosure were created 
+    2. File: DataMergingMilwaukee.ipynb
+        A. Data files ForeclosureGeocoded(1).csv, ForeclosureGeocoded(2).csv, ForeclosureGeocoded(3).csv, ForeclosureGeocoded(4).csv, ForeclosureGeocoded(5).csv were read in from the raw schema and converted to an SQL tables
+        B. They were inspected and a count of rows was run in SQL
+        C. Next, ForeclosureGeocoded(1).csv, ForeclosureGeocoded(2).csv were merged using a inner join on aldermanic_2022 to create temp1 which was written out to a new schema called cleaned
+        D. Next, temp1 was merged with ForeclosureGeocoded(3).csv with an inner join on neighborhood to create temp2 and was written out to cleaned
+        E. Next, temp2 was merged with ForeclosureGeocoded(4).csv and merged using an inner join on tract_2010 to create temp3 and written out to cleaned
+        F. Finally, temp3 was merged with ForeclosureGeocoded(5).csv with an inner join on tract_2020 and was written out as merged_df to cleaned.
+    3. File: DataMergingNewMilwaukee.ipynb
+        A. Data files milwaukee_2010.csv and milwaukee_2020.csv were inspected for potential inner joins, but none were found. They will instead be merged on axis=0 (see later in section). They were then written out to the cleaned schema using the names milwaukee_2010 and milwaukee_2020.
+    4. File: DescriptiveStats.ipynb
+        A. Files merged_df, milwaukee_2010, and milwauke_2020 were read in from schema: cleaned
+        B. merged_df-
+            a. Since taxkey was the primary key, a count distinct was run to see if there were any duplicates. There were 7216. But a house could fall into foreclosure multiple times, so not all 7126 could be removed. Instead, the data was grouped by taxkey and date. If a taxkey fell in the same date, it could be assumed that there were multiple filings regarding same foreclosure, and thus these duplicates, 216 were removed.
+            b. Next, records with missing values were calculated, per column which ranged from 0-4980. Removing all 4980 records (7 percent) of overall data is not ideal, but was done given limited domain knowledge and lack of knowledge on what could ideally be imputed.
+            c. Next, data types were inspected. Foreclose_date, was converted to date time, x was converted to float64 and tract_2020 was converted to string to ensure data consistency.
+            d. Next, basic descriptive statistics were conducted. These descriptive statistics were run to both better understand the distribution of data and to detect outliers or other issues.
+                1. First counts of home_types were generated:
+                     home_type  count
+                        single family  19972
+                        duplex         9431
+                        condo          1688
+                        triplex+        562
+                    And, given this data is categorical a bar chart was created:
+                    ![Figure1](/images/Figure1.png)
+                    ![Figure1a](/images/Figure1a.png)
+                    This distribution showed that triplex+ had few to no observations in proportion to the other three categories, which could affect models (see next section). Thus observations related to this category were removed.
+                2. Next, counts for legal documents were run, just to see distribution, but otherwise this is an uniteresting feature.
+                3. Next, foreclosure years were inspected. Dates were not inspected because they were too granular. The counts were printed and again because this data was categorical distribution of years were created as a bar chart:
+                ![Figure2](/images/Figure2.png)
+                Since the City of Milwaukee data came from 2010, during the financial crisis which started in housing in 2005, and due to the heavy tail in data distribution, it was decided to only include from years 2005 on, and other observations were dropped creating a more normal like distribution:
+                ![Figure3](/images/Figure3.png)
+                4. Next deed types were looked at, with counts by type and bar charts created. This showed that there were 166 types, though most were of type sheriffs deed (which is the deed issued when a court orders a foreclosure). Note: this type of deed, which if one is likely to fall into foreclosure, guarantees a foreclosure as it is a court order, relative to other deeds listed where negotiation is still possible, like 'judgements' (Google Gemini search).
+                After printing out, the top 6 were then again inspected via bar chart to see a more detailed view of the data amongst the top 5 frequencies. Since there were too few deed types all others were removed, as they could affect models due to skew and because at this time, no knowledge was known about what to impute these with.
+                ![Figure4](/images/Figure4.png)
+                ![Figure5](/images/Figure5.png)
+                5. Similarly, grantee names were also inspected, and found to be heterogenous. They were plotted, and given categorical, as bar charts and then the top 10 were inspected though no data removed.
+                ![Figure6](/images/Figure6.png)
+                ![Figure7](/images/Figure7.png)
+                6. Next foreclosures were converted from CRS to geoencodings and then plotted in an interactive map using Transformer. The data showed that much of the foreclosures happened further away from the lake. A quick cross check with Zillow showed that homes where foreclosures tended to take place have lower home sales prices, which is what one would expect.
+                7. Comparisons were made between status of homeownership before and after foreclosure to see if any time series analysis could be warranted. As the data is categorical bar charts were created.
+                ![Figure8](/images/Figure8.png)
+                ![Figure9](/images/Figure9.png)
+                Before Foreclosure:
+                status_before_foreclosure	    count
+                owner occupied	                14565
+                City of Milwaukee landlord	    4968
+                suburbs landlord	            1612
+                outside WI landlord	            962
+                rest of Wisconsin landlord	    313
+                no parcel record	            124
+                bank	                        67
+                City of Milwaukee	            30
+
+                After Foreclosure:
+                status_2022	                 count
+                owner occupied	             10493
+                City of Milwaukee landlord	 5133
+                suburbs landlord	         2691
+                outside WI landlord	         2662
+                rest of Wisconsin landlord	 747
+                no parcel record	         422
+                City of Milwaukee	         202
+                bank	                     70
+                
+              8. Next, neighborhood counts were inspected both all neighborhoods and the top 10, showing a heavy skew towards:
+              
+![Figure10](/images/Figure10.png)
+![Figure10a](/images/Figure10a.png)
+                neighborhood	       count
+                OLD NORTH MILWAUKEE	   932
+                SILVER SPRING	       763
+                FRANKLIN HEIGHTS	   718
+                SHERMAN PARK	       697
+                HAMPTON HEIGHTS	       656
+                SAINT JOSEPH	       586
+                LINCOLN CREEK	       570
+                UPTOWN	               477
+                AMANI	               455
+                ROOSEVELT GROVE	       430
+
+                9. Finally, foreclosures by tract were examined with box plots to see if census tracts experienced a decrease in the median number of foreclosures between 2010 during the global financial crisis and 2020. The data shows that in 2020 the median count of foreclosures by tract was 17, while in 2020 it was 2. This may be useful in time series tests.
+![Figure11](/images/Figure11.png)
+
+        c. milwaukee_2010 and milwaukee_2020 datasets
+            1. Columns and datatypes were inspected so that the datasets could be merged on axis=0. Propertyid was dropped as it does not in milwaukee_2010 dataset. Number of rooms and finished square feet were renamed to match the milwaukee_2010 dataset.
+            2. Year 2010 and 2020 were added to the datasets respectively so that it could be easier to track which set the data came from once merged.
+            3. extwall was dropped due to the large number of missing observations and the fact that data values could not be imputed, as its too difficult to guess what type of exterior wall a house has.
+            4. Condoproject is a variable that stores the name of a condo. But if there is no condo, then it is null. Because this data could be useful, null values were imputed with "not a condo".
+            5. Missing values were again checked, and none were found.
+            6. Data types were checked so that types in milwaukee_2010 matched with  the columns in milwaukee_2020 which is necessary for a merge.
+            7. The data was then merged and 8243 observations were recorded.
+            8. Next duplicate taxkeys were checked in a similar method to merged_df. Duplicates on the same date were dropped leaving 8055 records.
+            9. The distribution of year built was plotted as a bar chart. While not necessarily interesting, wanted to see if it followed a fairly normal distribution.
+![Figure12](/images/Figure12.png)
+            10. Condo vs non-condo was counted and plotted as a bar chart
+![Figure14](/images/Figure14.png)
+            11. Districts were plotted to see if there were any outliers in districts of home sales. Data showed districts 5 and 11 had more sales then other districts but the data wasn't too skewed.
+![Figure15](/images/Figure15.png)
+            12. Bedrooms were plotted using a bar chart, which showed few homes with more than 6 bedrooms, and as such these homes were removed.
+![Figure16](/images/Figure16.png)
+![Figure17](/images/Figure17.png)
+            13. The process was repeated with full and half bathrooms, with only 1 and 2 full bathrooms retained due to skew and 0,1,2 half bathrooms retained also due to skew.
+![Figure18](/images/Figure18.png)
+![Figure19](/images/Figure19.png)
+![Figure20](/images/Figure20.png)
+![Figure21](/images/Figure21.png)
+            14. Similarly, stories were plotted using a bar chart and only 1, 1.5, and 2 stories were retained, due to skew.
+![Figure22](/images/Figure22.png)
+![Figure23](/images/Figure23.png)
+            15. Next sales price was inspected. This is expected to be a target variable for an Ordinary Least Squares Regression (Section 6). A boxplot was created showing an IQR from $0-$500,000, but with a cluster of sales up to $1,000,000. However before removing any sales records above, more data was explored.
+![Figure24](/images/Figure24.png)
+            13. Box plots were created to show distribution of home price by neighborhood. The data looked fairly heterogenous with a few neighborhoods with distributions of data exceeding other neighborhoods. These neighborhoods were inspected, and via Google search showed to be neighbhorhoods by the water.
+![Figure25](/images/Figure25.png)
+            14. Using neighborhood code, the highest and lowest IQR, median, and sale prices were examined. This showed that:
+            Priciest subselection (by neighborhood):
+            -IQR (high)- $591,250 median $1,625,000, and max price $2,200,000
+            Lowest subselection (by priced neighborhood):
+            -IQR (low)-$0 median $25,500 min price $0
+![Figure26](/images/Figure26.png)
+            15. Boxplots were created for price by number of bedrooms, full bathrooms, and half bathrooms. All three showed data clustered up to    $1,000,000 range, with some tightly held sales points up to the         $1,500,000 range after which everything else is an outlier. Above        $1,500,000 all observations were removed as outliers.
+![Figure27](/images/Figure27.png)
+![Figure28](/images/Figure28.png)
+
+        d. The foreclosure dataset was called foreclosures_milwaukee and the sales set was called sales_2010_2020 and both were written out to cleaned.
+
+Section Six: Methodology
+
+
+
+
+Graduate Student Matthew Horowitz' section:
+
+Matthew was in charge of the two data questions regarding factors that affect home sale prices, and in turn if those factors also affect foreclosures, specifically a Sheriffs Deed. Home prices were interesting, since if one can sell a home at a sufficient price, then they can avoid a foreclosure, and thus there may be a connection between factors that affect home prices, and factors that predict a sheriffs deed.
+
+For this research, Matthew conducted two models that were deemed best for understanding the interplays:
+a) an OLS regression to predict home prices
+b) a logistic regression to predict a sheriffs deed (the log odds).
+
+Given Matt's elementary knowledge of pyspark.ml other models such as random forrests for predicting a sheriffs deed was run in R first, given background knowledge of R, and was unable to get model to converge. Thus the above two models, which are suitable for a) predicting a target value--sales price, or type of deed--and ) seeing individual features' contributions to the variation in target value (greater variation the greater the contribution), are suitable for this research.
+
+
+Section Seven: Databricks Environment and Distributed Computing Libraries
+
+Each team member used their own free version of Databricks and replicated the:
+Catalog--cs483eviction
+Schema--raw and cleaned
+The same raw data.
+However each team member, with the approval of Professor Diazh maintained different schema--cleaned due to the limiations of a free account.
+
+All models were conducted using pyspark.ml libary in Databricks serverless environment to ensure distributed computing of models.
+
+Note, in accordance with Professor Diazh's policies, Google Gemini was used to help with coding.
+
+![Image1](/images/DAG/DAG_Cell13.jpg)
+![Image2](/images/DAG/DAG_regression.jpg)
+![Image3](/images/DAG/descstats_delta_writes.png)
+![Image4](/images/DAG/EDA_Regression.png)
+![Image5](/images/DAG/ml_logistic_rebalance_dag.png)
+
+
+Section Eight: Evaluation of Models
+
+
+Graduate Student Matthew Horowitz' section:
+
+Before the models could be run, (in File: MachineLearning Horowitz.ipynb), some final preprocessing and checks were conducted to ensure robust models.
+
+    1. First, both the foreclosures_milwaukee and sales_2010_2020 datasets were read in from schema cleaned.
+    2. Next, the sales_2010_2020 data was prepared for an Ordinary Least Squares regression to predict sales prices.
+        A. Next, data types were inspected to make sure there were no issues with the datasets.
+        B. Next, based on the descriptive statistics, the following identifiers, but non contributing variables were dropped:
+        -_id
+        -taxkey
+        -address
+        -condoproject
+        -sale_price
+        -year_of_data
+        C. Style was cleaned up to remove one odd record
+        D. Dummy variables were created to ensure the OLS regression would run, for property type and style.
+        E. A correlation matrix was run to ensure that none of the predictor variables were correlated.
+![Fig1](/images/Fig1.png)
+    Top Correlations (either positive or negative):
+    feature_1	      feature_2	              corr
+    condo_y_n	      proptype_residential	  -0.9975836367990917
+    rooms	          days_from_start	       0.7577214142005168
+    finishedsqft	  bdrms	                   0.688253186161462
+    stories	          finishedsqft	           0.6586503236006164
+    finishedsqft	   units	               0.6199707326046059
+
+        Using the general rule of not having feature set with correlations exceeding .8, either condo_y_n or proptype_residential had to be removed. After looking at skew of counts and Google searching which feature is really more important, condo_y_n was removed.
+        F. Column names were cleaned up in accordance with pyspark.ml
+        G. A train and test set were created
+        H. An OLS regression was run with full features, trimmed features, top 20 univariate, and ridge regression (with L2 regularization). The best was selected based on test set R2 score and train Akaike Information Criterion (AIC), with coding help from Gemini (only previous experience doing this was with Scikit Learn and R both of which use built in packages).
+
+    The output can be found below:
+    model	                          n_features	train_aic	test_rmse	test_r2
+    Full Features (OLS)	              49	         131108.96	 60338.17	0.5675
+    Trimmed Features (OLS)	          47	         131134.24	 60114.71	0.5707
+    Top 20 Univariate (OLS)	          20	         131426.9	 61622.16	0.5489
+    All Features (Ridge regParam=10)  49	         131109.01	 60312.43	0.5679
+
+    Using the best test R2, and the third lowest train AIC (all number were close), the trimmed features OLS regression was selected, an in effect it showed that the 47 selected features contributed to explaining around 57.07% of all varaition in home prices.
+
+        I. Next, the feature coefficients were examined to see which features contributed the most, and also to see if any of these features could be found in the foreclosure dataset, thus implying a link between sales price predictors and sheriffs deed predictors.
+
+    Features:
+    feature	                              coefficient
+    intercept                             -992,481.94
+    style_unkwn	                           408581.3028316186
+    style_condo_bi_tri_level	          -131917.11827915531
+    style_condo_ranch	                  -123814.39218595256
+    style_multiple_residential_bldgs	  -94101.08843604474
+    style_low_rise_1_3_stories	          -93266.16220539159
+    style_mixed_styles	                  -80229.61949711217
+    style_warehouse	                       75978.02856638025
+    style_condo_townhouse	              -75594.52182264328
+    units	                              -70947.25836028051
+    style_high_rise_12_stories	           70161.49464737669
+    style_mid_rise_4_12_stories	           66514.66486718121
+    style_triplex	                      -63540.19084999783
+    style_duplex	                      -52363.88408195478
+    style_duplex_cottage	              -48841.73893864839
+    style_dplx_bungalow	                  -45986.80283846845
+    proptype_exempt	                      -42057.02114515049
+    style_rm_or_rooming_house	           38809.27854574811
+    style_townhouse	                      -37288.96787263064
+    fbath	                               33992.98365145894
+    style_res_o_s_1_story	               31852.985561240675
+    style_duplex_o_s	                  -30915.99180416989
+    style_bi_level	                      -29615.574561442216
+    stories	                              -24938.987069061997
+    style_condo_duplex	                  -23380.540469049978
+    style_cottage	                      -22833.017812949958
+    style_tudor	                           22001.02095723293
+    style_milwaukwee_bungalow	          -21161.953438038534
+    style_apartment_mix	                  -20310.451596574345
+    style_res_o_s_a_1_2	                  -19571.42713776896
+    style_split_level	                  -17818.85008866466
+    style_residence_o_s_2sty	           17237.37541859032
+    hbath	                               13921.200116331727
+    bdrms	                              -13466.267305188758
+    style_hi_rise	                      -12977.830902784848
+    style_colonial	                       12698.599275692806
+    proptype_residential	               10891.543874968265
+    style_ranch	                           8865.997698856856
+    style_high_rise	                      -8282.853054475352
+    style_duplex_n_s	                  -7395.568711327425
+    style_residence_o_s	                  -6495.950957616673
+    district	                          -1568.3675500258987
+    year_built	                           505.32709908970185
+    rooms	                              -193.19512881028544
+    finishedsqft	                       128.30700935009114
+    nbhd	                               22.89938840825407
+    days_from_start	                       10.176621727691309
+    lotsize	                               0.492600773959359
+
+        In examination, home_type and neighborhood seemed to be important features in this OLS, and thus, their respective variables in foreclosure_milwaukee will be examined for a logistic regression.
+    3. The foreclosure_milwaukee dataset was next prepared for the logitic regression for detecting the log-odds that a sheriffs deed will happen against other types of foreclosure deeds. As mentioned earlier in the report, this type of deed is court enforced thus once it occurs, a foreclosure will happen.
+        A. Home_type and neighborhood were drawn out into their own feature dataframe.
+        B. Dummy variables were created for both features and Sheriff sales which were coded 1 and all other sales coded 0.
+        C. A correlation matrix was run, similar to above
+
+        And the following chart was produced of the top five correlations:
+
+![Fig2](/images/Fig2.png)
+    feature_1	            feature_2	                         corr
+    home_type_duplex	    home_type_single_family	             -0.880631657751086
+    home_type_single_family	neighborhood_woodlands	             -0.1184961058452822
+    home_type_single_family	neighborhood_bradley_estates         -0.10787580271595545
+    home_type_single_family	neighborhood_menomonee_river_hills    0.09786663915470697
+    home_type_duplex	    neighborhood_washington_park	      0.09013851701708607
+
+        Similar to above, using .8 as a cut-off, duplex and single family were inspected, and duplex dropped, after looking at counts.
+        D. Columns were renamed in accordance with pyspark.ml
+        E. The logistic regression was run.
+
+        Below is the ROC Curve, confusion matrix and metrics.
+
+![Fig3](/images/Fig3.png)
+![Fig4](/images/Fig4.png)
+
+        Accuracy:                 0.6335
+        Precision (Class 1.0):    0.8158
+        Recall / Sensitivity (1): 0.6547
+        F1 Score (Class 1.0):     0.7264
+
+Concluding thoughts:
+
+The models were able to predict the majority of the variation in the datasets, and both showed that there is an interplay between home sales sheriffs deeds with  home types and neighborhoods playing an outsized role in predicting each.
+
+Neither model was perfect, and that was to be expected. As noted in the 5Vs section, while the data had volume, velocity, value, veracity, and variety, the best quality data is unfortunatly the data that one must send away for due to legal constraints. But given the data avaiable, this section of the report recommends policy makers look at neighborhoods and hometypes to see where foreclosures are likely to happen, so that they can be minimized.
+
+
+Foreclosures and evicitons remain a major policy issue. They affect housing stability, security, and economic conditions of a city, and can lead to major negative consequences for both the resident--homelessness and credit burdens--as well a the city's vitality overall. Our research found that policy makers must pay attention to health, socio economic, and neighborhood conditions when crafting legislation. Further research is warranted, perhaps with more indicators like housing value and time series data. At this point, neighborhood indicators are the clear predictor for determining whether or not foreclosures will occur. 
