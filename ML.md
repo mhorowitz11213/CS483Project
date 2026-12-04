@@ -121,7 +121,7 @@ The research uses datasets from several sources, whose data are collected and ar
     1. The LCBH runs one of the most comprehensive eviction datasets, with over 8,000 records and 36 columns. But the data is not updated in frequently, or on a recurring schedule. The legal center updates in infrequent time periods, especially since COVID. Prior to COVID, the LCBH updated the dataset approximately every quarter.
     While this is not ideal, the quality of LCBH data--given they are one of the largest legal groups dedicated to foreclosures and evictions--means that this is data that cannot be ignored. Also, since the data was updated quite frequently prior to COVID, the team will focus on pre-covid datasets.
     2. Chicago Health Atlas, contains eviction data and its relationship to health indicators. Much of its evication data comes in yearly from the Cook County Sheriff's Office with supplemental informaton coming in monthly--or when available--from the Eviction Lab at Princeton University. The data acquired from the Chicago Health Atlas is some of the most up to date.
-    3. Cook County Evictions <RANA, NICK, AND RAMON, ADD ANY ADDITIONAL INFO AND INFO ON THE FINAL DATA SOURCES HERE>
+    3. Cook County Evictions, updated on a rolling basis.
 
     Graduate Student Matthew Horowitz
 
@@ -374,24 +374,25 @@ For the section of the research prepared by Matthew, the following data cleaning
                         condo          1688
                         triplex+        562
                     And, given this data is categorical a bar chart was created:
-                    <INSERT FIGURE>
+                    ![Figure1](/images/Figure1.png)
+                    ![Figure1a](/images/Figure1a.png)
                     This distribution showed that triplex+ had few to no observations in proportion to the other three categories, which could affect models (see next section). Thus observations related to this category were removed.
                 2. Next, counts for legal documents were run, just to see distribution, but otherwise this is an uniteresting feature.
                 3. Next, foreclosure years were inspected. Dates were not inspected because they were too granular. The counts were printed and again because this data was categorical distribution of years were created as a bar chart:
-                <INSERT FIGURE>
+                ![Figure2](/images/Figure2.png)
                 Since the City of Milwaukee data came from 2010, during the financial crisis which started in housing in 2005, and due to the heavy tail in data distribution, it was decided to only include from years 2005 on, and other observations were dropped creating a more normal like distribution:
-                <INSERT FIGURE>
+                ![Figure3](/images/Figure3.png)
                 4. Next deed types were looked at, with counts by type and bar charts created. This showed that there were 166 types, though most were of type sheriffs deed (which is the deed issued when a court orders a foreclosure). Note: this type of deed, which if one is likely to fall into foreclosure, guarantees a foreclosure as it is a court order, relative to other deeds listed where negotiation is still possible, like 'judgements' (Google Gemini search).
                 After printing out, the top 6 were then again inspected via bar chart to see a more detailed view of the data amongst the top 5 frequencies. Since there were too few deed types all others were removed, as they could affect models due to skew and because at this time, no knowledge was known about what to impute these with.
-                <INSERT FIGURE>
-                <INSERT FIGURE>
+                ![Figure4](/images/Figure4.png)
+                ![Figure5](/images/Figure5.png)
                 5. Similarly, grantee names were also inspected, and found to be heterogenous. They were plotted, and given categorical, as bar charts and then the top 10 were inspected though no data removed.
-                <INSERT FIGURE>
-                <INSERT FIGURE>
+                ![Figure6](/images/Figure6.png)
+                ![Figure7](/images/Figure7.png)
                 6. Next foreclosures were converted from CRS to geoencodings and then plotted in an interactive map using Transformer. The data showed that much of the foreclosures happened further away from the lake. A quick cross check with Zillow showed that homes where foreclosures tended to take place have lower home sales prices, which is what one would expect.
                 7. Comparisons were made between status of homeownership before and after foreclosure to see if any time series analysis could be warranted. As the data is categorical bar charts were created.
-                <INSERT FIGURE>
-                <INSERT FIGURE>
+                ![Figure8](/images/Figure8.png)
+                ![Figure9](/images/Figure9.png)
                 Before Foreclosure:
                 status_before_foreclosure	    count
                 owner occupied	                14565
@@ -416,7 +417,8 @@ For the section of the research prepared by Matthew, the following data cleaning
                 
               8. Next, neighborhood counts were inspected both all neighborhoods and the top 10, showing a heavy skew towards:
               
-<INSERT FIGURE>
+![Figure10](/images/Figure10.png)
+![Figure10a](/images/Figure10a.png)
                 neighborhood	       count
                 OLD NORTH MILWAUKEE	   932
                 SILVER SPRING	       763
@@ -430,7 +432,7 @@ For the section of the research prepared by Matthew, the following data cleaning
                 ROOSEVELT GROVE	       430
 
                 9. Finally, foreclosures by tract were examined with box plots to see if census tracts experienced a decrease in the median number of foreclosures between 2010 during the global financial crisis and 2020. The data shows that in 2020 the median count of foreclosures by tract was 17, while in 2020 it was 2. This may be useful in time series tests.
-<INSERT FIGURE>
+![Figure11](/images/Figure11.png)
 
         c. milwaukee_2010 and milwaukee_2020 datasets
             1. Columns and datatypes were inspected so that the datasets could be merged on axis=0. Propertyid was dropped as it does not in milwaukee_2010 dataset. Number of rooms and finished square feet were renamed to match the milwaukee_2010 dataset.
@@ -442,36 +444,36 @@ For the section of the research prepared by Matthew, the following data cleaning
             7. The data was then merged and 8243 observations were recorded.
             8. Next duplicate taxkeys were checked in a similar method to merged_df. Duplicates on the same date were dropped leaving 8055 records.
             9. The distribution of year built was plotted as a bar chart. While not necessarily interesting, wanted to see if it followed a fairly normal distribution.
-<INSERT FIGURE>
+![Figure12](/images/Figure12.png)
             10. Condo vs non-condo was counted and plotted as a bar chart
-<INSERT FIGURE>
+![Figure14](/images/Figure14.png)
             11. Districts were plotted to see if there were any outliers in districts of home sales. Data showed districts 5 and 11 had more sales then other districts but the data wasn't too skewed.
-<INSERT FIGURE>
+![Figure15](/images/Figure15.png)
             12. Bedrooms were plotted using a bar chart, which showed few homes with more than 6 bedrooms, and as such these homes were removed.
-<INSERT FIGURE>
-<INSERT FIGURE>
+![Figure16](/images/Figure16.png)
+![Figure17](/images/Figure17.png)
             13. The process was repeated with full and half bathrooms, with only 1 and 2 full bathrooms retained due to skew and 0,1,2 half bathrooms retained also due to skew.
-<INSERT FIGURE>
-<INSERT FIGURE>
-<INSERT FIGURE>
-<INSERT FIGURE>
+![Figure18](/images/Figure18.png)
+![Figure19](/images/Figure19.png)
+![Figure20](/images/Figure20.png)
+![Figure21](/images/Figure21.png)
             14. Similarly, stories were plotted using a bar chart and only 1, 1.5, and 2 stories were retained, due to skew.
-<INSERT FIGURE>
-<INSERT FIGURE>
+![Figure22](/images/Figure22.png)
+![Figure23](/images/Figure23.png)
             15. Next sales price was inspected. This is expected to be a target variable for an Ordinary Least Squares Regression (Section 6). A boxplot was created showing an IQR from $0-$500,000, but with a cluster of sales up to $1,000,000. However before removing any sales records above, more data was explored.
-<INSERT FIGURE>
+![Figure24](/images/Figure24.png)
             13. Box plots were created to show distribution of home price by neighborhood. The data looked fairly heterogenous with a few neighborhoods with distributions of data exceeding other neighborhoods. These neighborhoods were inspected, and via Google search showed to be neighbhorhoods by the water.
-<INSERT FIGURE>
+![Figure25](/images/Figure25.png)
             14. Using neighborhood code, the highest and lowest IQR, median, and sale prices were examined. This showed that:
             Priciest subselection (by neighborhood):
             -IQR (high)- $591,250 median $1,625,000, and max price $2,200,000
             Lowest subselection (by priced neighborhood):
             -IQR (low)-$0 median $25,500 min price $0
-<INSERT FIGURE OF PRINTOUT>
+![Figure26](/images/Figure26.png)
             15. Boxplots were created for price by number of bedrooms, full bathrooms, and half bathrooms. All three showed data clustered up to    $1,000,000 range, with some tightly held sales points up to the         $1,500,000 range after which everything else is an outlier. Above        $1,500,000 all observations were removed as outliers.
-<INSERT FIGURE>
-<INSERT FIGURE>
-<INSERT FIGURE>
+![Figure27](/images/Figure27.png)
+![Figure28](/images/Figure28.png)
+
         d. The foreclosure dataset was called foreclosures_milwaukee and the sales set was called sales_2010_2020 and both were written out to cleaned.
 
 Section Six: Methodology
@@ -512,6 +514,8 @@ All models were conducted using pyspark.ml libary in Databricks serverless envir
 
 Note, in accordance with Professor Diazh's policies, Google Gemini was used to help with coding.
 
+<INSERT DATABRICKS IMAGES>
+
 Section Eight: Evaluation of Models
 Team Model: Chicago Eviction Filing Rates (Ramon, Rana, Nick)
 
@@ -523,7 +527,7 @@ For regression, we checked every model with RMSE and R^2. First, we built the tr
 
 For classification, we split the log rate into quintiles by using the split sections from our training data section. Next, we tuned a Decision Tree and a Random Forest at depths of 3, 5 and 8. We scored them with weighted F1, accuracy, precision and recall. The Random Forest had the best validation, so we refit it on 2001–2014 and scored it once on 2015. Lastly, we built a confusion matrix and per-quintile counts. The model was most accurate on the lowest and highest quintiles in our case.
 
-<INSERT THIS HERE>
+<INSERT FIGURES FROM MAIN MODELS>
 
 Graduate Student Matthew Horowitz' section:
 
@@ -542,7 +546,7 @@ Before the models could be run, (in File: MachineLearning Horowitz.ipynb), some 
         C. Style was cleaned up to remove one odd record
         D. Dummy variables were created to ensure the OLS regression would run, for property type and style.
         E. A correlation matrix was run to ensure that none of the predictor variables were correlated.
-<INSERT FIGURE>
+[!Fig1](/images/Fig1.png)
     Top Correlations (either positive or negative):
     feature_1	      feature_2	              corr
     condo_y_n	      proptype_residential	  -0.9975836367990917
@@ -623,8 +627,10 @@ Before the models could be run, (in File: MachineLearning Horowitz.ipynb), some 
         A. Home_type and neighborhood were drawn out into their own feature dataframe.
         B. Dummy variables were created for both features and Sheriff sales which were coded 1 and all other sales coded 0.
         C. A correlation matrix was run, similar to above
-<INSERT FIGURE>
+
         And the following chart was produced of the top five correlations:
+
+[!Fig2](/images/Fig2.png)
     feature_1	            feature_2	                         corr
     home_type_duplex	    home_type_single_family	             -0.880631657751086
     home_type_single_family	neighborhood_woodlands	             -0.1184961058452822
@@ -638,8 +644,8 @@ Before the models could be run, (in File: MachineLearning Horowitz.ipynb), some 
 
         Below is the ROC Curve, confusion matrix and metrics.
 
-<INSERT FIGURE ROC>
-<INSERT FIGURE CONFUSION>
+[!Fig3](/images/Fig3.png)
+[!Fig4](/images/Fig4.png)
 
         Accuracy:                 0.6335
         Precision (Class 1.0):    0.8158
