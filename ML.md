@@ -340,6 +340,8 @@ We split the original location field into latitude and longitude so we could pla
 
 To combine our datasets together, we matched each foreclosure that had a location to its 2010 census tract and counted foreclosures per tract. We then joined these counts, the LCBH data, and the Eviction Lab and Health Atlas panel on tract ID and year into one table. Lastly, we checked for duplicates and proper formatting before saving. We put all of our raw files in the cs483eviction.raw volumes, and we also saved the cleaned tables back to the catalog.
 
+
+
 Nicholas Laird:
 1. Data Acquisition and Databricks Configuration: The Cook County Foreclosures dataset was downloaded from the Cook County Open Data Portal in JSON format and loaded into Databricks using Apache Spark (PySpark). The original dataset contained 45,400 records and 7 columns, covering January 1 through November 29, 2012. The data was processed within the cs483eviction catalog, using the raw schema and cook_county_foreclosures volume to organize the source data and EDA outputs. The cleaned dataset was saved in the default schema for subsequent analysis.
 2. Data Cleaning and Feature Engineering: Data cleaning and transformation were performed using PySpark. Original column names were standardized, recorded and execution dates were converted into timestamp formats, and property identification numbers (PINs) were normalized by removing hyphens and standardizing their length. Additional features were created, including recorded year, recorded month, month start, latitude, longitude, and indicators for missing values. Geographic coordinates were extracted from the original property location field to support spatial analysis. Consideration amounts were converted into numeric values, with blank or malformed entries treated as NULL. The cleaned DataFrame contained 16 columns. Data quality checks identified 1,678 missing or invalid execution dates, 7,827 missing property locations, and 45,275 missing consideration amounts. No exact duplicate records were identified, and no records were intentionally removed during cleaning.
@@ -496,6 +498,7 @@ After we cleaned our data, we began training our two baselines for the training 
 
 Matthew also added his section to the analysis with the Milwaukee dataset as well. He first made OLS regressions to predict home sale prices and chose between four models using R² and AIC. He then used home type and neighborhood to predict whether a foreclosure would end in a sheriff’s deed, and he balanced the training data with cases without sheriff’s deed outcomes. He lastly tested his model using recall and F1 as well.
 
+
 Graduate Student Matthew Horowitz' section:
 
 Matthew was in charge of the two data questions regarding factors that affect home sale prices, and in turn if those factors also affect foreclosures, specifically a Sheriffs Deed. Home prices were interesting, since if one can sell a home at a sufficient price, then they can avoid a foreclosure, and thus there may be a connection between factors that affect home prices, and factors that predict a sheriffs deed.
@@ -519,7 +522,12 @@ All models were conducted using pyspark.ml libary in Databricks serverless envir
 
 Note, in accordance with Professor Diazh's policies, Google Gemini was used to help with coding.
 
-<INSERT DATABRICKS IMAGES>
+![Image1](/images/DAG/DAG_Cell13.jpg)
+![Image2](/images/DAG/DAG_regression.jpg)
+![Image3](/images/DAG/descstats_delta_writes.png)
+![Image4](/images/DAG/EDA_Regression.png)
+![Image5](/images/DAG/ml_logistic_rebalance_dag.png)
+
 
 Section Eight: Evaluation of Models
 Team Model: Chicago Eviction Filing Rates (Ramon, Rana, Nick)
@@ -532,7 +540,9 @@ For regression, we checked every model with RMSE and R^2. First, we built the tr
 
 For classification, we split the log rate into quintiles by using the split sections from our training data section. Next, we tuned a Decision Tree and a Random Forest at depths of 3, 5 and 8. We scored them with weighted F1, accuracy, precision and recall. The Random Forest had the best validation, so we refit it on 2001–2014 and scored it once on 2015. Lastly, we built a confusion matrix and per-quintile counts. The model was most accurate on the lowest and highest quintiles in our case.
 
-<INSERT FIGURES FROM MAIN MODELS>
+
+
+
 
 Graduate Student Matthew Horowitz' section:
 
