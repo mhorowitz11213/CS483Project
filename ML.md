@@ -326,6 +326,9 @@ Distribution Histograms & Box Plots confirmed heavy positive skewness and long u
 Chicago vs. Suburban Cook County Rate Intensity Charts showed several south and west suburban Cook County tracts experienced equal or higher eviction filing rates per 100 renter-occupied households.
 Feature Correlation Heatmap showed a pairwise correlation matrix across the mapped Chicago Health Atlas variables
 
+Figures:
+![Eviction Data Plots](images/DAG/Eviction_data_plots.png)
+
 Ramon:
 We firstly started with the LCBH tract-level eviction file and the tract-level census file. We made every tract ID 11 digits so the files would join without breaking and removed duplicate names as well. We then matched years 2010–2012 to the 2006–201 0 ACS and 2013–2019 to the 2014–2018 ACS. After this, we filled the missing rental counts with a median between each count and filled the missing piece of data with the median in between. We then calculated the eviction rate as the filings per 100 rental units and saved everything. 
 
