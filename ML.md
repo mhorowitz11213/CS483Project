@@ -190,8 +190,8 @@ In terms of variety, the datasets selected come in both different formats and co
     -cha_FOR_2020-2024: foreign-born residents, 2020–2024 (% of residents)
     -cha_MCD_2020-2024: Medicaid coverage, 2020–2024 (% of residents)
    
-    3. Cook County Court 
-<INSERT FINAL DATA INFO HERE>
+    3. Cook County Foreclosures
+   This dataset adds variety by providing property-level foreclosure-related records, including property identification numbers (PINs), document numbers, document types, recorded dates, execution dates, consideration amounts, and geographic location information. Unlike the socioeconomic, eviction, and home sales datasets, it provides information about actual foreclosure-related legal filings. This allows us to examine foreclosure activity over time and across geographic areas while comparing it with housing instability and community-level characteristics.
 
 Graduate Student Matthew Horowitz:
 
