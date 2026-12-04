@@ -724,6 +724,8 @@ Neither model was perfect, and that was to be expected. As noted in the 5Vs sect
 
 Section Nine: Conclusion
 
+Foreclosures and evicitons remain a major policy issue. They affect housing stability, security, and economic conditions of a city, and can lead to major negative consequences for both the resident--homelessness and credit burdens--as well a the city's vitality overall. Our research found that policy makers must pay attention to health, socio economic, and neighborhood conditions when crafting legislation. Further research is warranted, perhaps with more indicators like housing value and time series data. At this point, neighborhood indicators are the clear predictor for determining whether or not foreclosures will occur. 
+
 
 
 
