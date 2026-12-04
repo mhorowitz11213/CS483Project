@@ -546,7 +546,7 @@ Before the models could be run, (in File: MachineLearning Horowitz.ipynb), some 
         C. Style was cleaned up to remove one odd record
         D. Dummy variables were created to ensure the OLS regression would run, for property type and style.
         E. A correlation matrix was run to ensure that none of the predictor variables were correlated.
-[!Fig1](/images/Fig1.png)
+![Fig1](/images/Fig1.png)
     Top Correlations (either positive or negative):
     feature_1	      feature_2	              corr
     condo_y_n	      proptype_residential	  -0.9975836367990917
@@ -630,7 +630,7 @@ Before the models could be run, (in File: MachineLearning Horowitz.ipynb), some 
 
         And the following chart was produced of the top five correlations:
 
-[!Fig2](/images/Fig2.png)
+![Fig2](/images/Fig2.png)
     feature_1	            feature_2	                         corr
     home_type_duplex	    home_type_single_family	             -0.880631657751086
     home_type_single_family	neighborhood_woodlands	             -0.1184961058452822
@@ -644,8 +644,8 @@ Before the models could be run, (in File: MachineLearning Horowitz.ipynb), some 
 
         Below is the ROC Curve, confusion matrix and metrics.
 
-[!Fig3](/images/Fig3.png)
-[!Fig4](/images/Fig4.png)
+![Fig3](/images/Fig3.png)
+![Fig4](/images/Fig4.png)
 
         Accuracy:                 0.6335
         Precision (Class 1.0):    0.8158
